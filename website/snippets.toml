@@ -78,7 +78,7 @@ lang = "text"
 # --- proofs, reusing one Lean module (docs/ADOPTING.md)
 [reuse-lean]
 path = "docs/ADOPTING.md"
-start = "$ TAUTEN=370e7050f2adaba1e0a1c7351ab686d5f1238c47   # tauten 0.2.0"
+start = "$ TAUTEN=01aad0334654a94eb1260f51df9f7792bea4fc53   # tauten 0.2.2"
 end = "Proofs/TautenMachine.LICENSE: OK"
 lang = "text"
 
