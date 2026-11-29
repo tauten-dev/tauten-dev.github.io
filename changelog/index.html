@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog · tauten</title>
-<meta name="description" content="What each tauten release changed, up to 0.2.0.">
+<meta name="description" content="What each tauten release changed, up to 0.3.0.">
 <link rel="canonical" href="https://tauten.dev/changelog/">
 <meta property="og:title" content="Changelog · tauten">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tauten.dev/changelog/">
-<meta property="og:description" content="What each tauten release changed, up to 0.2.0.">
+<meta property="og:description" content="What each tauten release changed, up to 0.3.0.">
 <meta property="og:image" content="https://tauten.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -29,10 +29,153 @@
 </div></header>
 <main id="main">
 <div class="wrap page-head"><h1>Changelog</h1>
-<p class="lede">What each release changed, from <a href="https://github.com/tauten-dev/tauten/blob/bac9fdd1f4f2390f8c7fe2d95a6bc878e6149f42/CHANGELOG.md"><code>CHANGELOG.md</code></a> at <code>bac9fdd</code>.</p></div>
+<p class="lede">What each release changed, from <a href="https://github.com/tauten-dev/tauten/blob/e95ced37741dbb7d7c0f3dd76b6dab1c99de173c/CHANGELOG.md"><code>CHANGELOG.md</code></a> at <code>e95ced3</code>.</p></div>
 <div class="wrap">
-<nav aria-label="Releases"><ol class="releases"><li><a href="#v0.2.0">0.2.0</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.1.0">0.1.0</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.0.6">0.0.6</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.0.5">0.0.5</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.0.4">0.0.4</a> <time datetime="2026-11-20">2026-11-20</time></li><li><a href="#v0.0.3">0.0.3</a> <time datetime="2026-11-19">2026-11-19</time></li><li><a href="#v0.0.2">0.0.2</a> <time datetime="2026-11-18">2026-11-18</time></li><li><a href="#v0.0.1">0.0.1</a> <time datetime="2026-11-18">2026-11-18</time></li></ol></nav>
-<section class="release" id="v0.2.0" aria-labelledby="v0.2.0-h"><h2 id="v0.2.0-h"><a class="anchor" href="#v0.2.0">0.2.0</a></h2><p class="release-meta small muted"><time datetime="2026-11-21">2026-11-21</time> · <a href="https://github.com/tauten-dev/tauten/releases/tag/v0.2.0">Release v0.2.0</a> · <a href="https://docs.rs/tauten/0.2.0/tauten/">docs.rs</a></p><p>Milestone 0.2: #65, #64 and #60 (release issue #70). #61, #62, #66 and #68
+<nav aria-label="Releases"><ol class="releases"><li><a href="#v0.3.0">0.3.0</a> <time datetime="2026-11-29">2026-11-29</time></li><li><a href="#v0.2.2">0.2.2</a> <time datetime="2026-11-29">2026-11-29</time></li><li><a href="#v0.2.1">0.2.1</a> <time datetime="2026-11-28">2026-11-28</time></li><li><a href="#v0.2.0">0.2.0</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.1.0">0.1.0</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.0.6">0.0.6</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.0.5">0.0.5</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.0.4">0.0.4</a> <time datetime="2026-11-20">2026-11-20</time></li><li><a href="#v0.0.3">0.0.3</a> <time datetime="2026-11-19">2026-11-19</time></li><li><a href="#v0.0.2">0.0.2</a> <time datetime="2026-11-18">2026-11-18</time></li><li><a href="#v0.0.1">0.0.1</a> <time datetime="2026-11-18">2026-11-18</time></li></ol></nav>
+<section class="release" id="v0.3.0" aria-labelledby="v0.3.0-h"><h2 id="v0.3.0-h"><a class="anchor" href="#v0.3.0">0.3.0</a></h2><p class="release-meta small muted"><time datetime="2026-11-29">2026-11-29</time> · <a href="https://github.com/tauten-dev/tauten/releases/tag/v0.3.0">Release v0.3.0</a> · <a href="https://docs.rs/tauten/0.3.0/tauten/">docs.rs</a></p><h5 id="v0.3.0-added">Added</h5>
+<ul>
+<li><code>cargo tauten proofs --level ship --plan</code> (#93): print what a ship run
+  would re-run and why (per claim fresh or stale with the first input that
+  moved, per mutant run or reuse, unbound inputs, and the refusals a real
+  run would hit before the gate). It uses the planner a real run uses,
+  starts no gate and writes nothing. Exit 0 plan computed, 1 a real run
+  would be refused, 2 tauten could not run.</li>
+<li>The agent profile (<code>AGENTS.tauten.md</code>) starts with a line naming the
+  cargo-tauten version that wrote it (#86). <code>cargo tauten init
+  --refresh-profile</code> rewrites that file and nothing else; <code>init --write</code>
+  still leaves an existing file alone and says how to refresh it.</li>
+<li><strong>TAU-R004</strong> (warning in every tier): <code>check</code> warns when
+  <code>AGENTS.tauten.md</code> exists and is not the running CLI's profile (byte
+  comparison with the proved <code>binding::same_bytes</code>); no finding when the
+  file is absent.</li>
+<li><strong><code>cargo tauten check --package &lt;crate&gt;</code></strong> (repeatable; also <code>obligations</code>
+  and <code>baseline</code>) checks the named crates only (#87): the structural scan
+  visits them and Clippy runs with <code>-p</code>, under the workspace's own lint
+  tables and profiles. A tier is needed only for the named crates. Rules
+  that need the whole workspace (TAU-T001, TAU-T002, TAU-H001) are reported
+  as not run (<code>not run (package selection): ...; &lt;n&gt; other crate(s)</code>, and a
+  closing JSON line with <code>--format json</code>), never as clean; which rules do
+  not run is decided by the new proved <code>rule::ran</code> (rule scope joins the
+  rule facts; <code>ran_spec</code>, <code>workspace_rule_not_run_under_selection</code>,
+  <code>unselected_crate_not_run</code>, <code>whole_workspace_runs_all</code>, three mutants).
+  A baseline is matched only for the named crates, and <code>baseline --package</code>
+  writes only their entries. <code>docs/ADOPTING.md</code> gains the route "one kernel
+  crate". Without the flag nothing changes.</li>
+<li><strong>Check-time freshness per claim, and a stale proof record as its own
+  finding</strong> (#101, #99, #100; RFC <code>2026-11-28-check-time-freshness</code>).
+  <code>cargo tauten check</code> decides whether a recorded claim still discharges a
+  finding from named inputs per claim (its own entry in <code>claims.toml</code>, the
+  gate, the Rust source of its crate and of the workspace crates it depends
+  on, their manifests, the translation and proofs it reaches, and the
+  non-Lean, non-Markdown files under <code>proofs/</code>) with the proved
+  <code>binding::fresh</code>, instead of one fingerprint per crate. An edit to a file
+  under <code>tests/</code>, <code>benches/</code> or <code>examples/</code>, a comment, another claim's
+  entry or a retired <code>[[amend]]</code> no longer withdraws a subsumption.
+  New proved kernel functions <code>subsume::standing</code> (a site is <code>Subsumed</code>,
+  <code>Owed</code> to a stale record, or <code>Open</code>) and <code>subsume::any_stale</code>.</li>
+<li><strong>TAU-R003</strong>, one finding when some claim's record is stale, with the
+  claim and first moved input; a site that is an error only for that reason
+  is marked <code>owed_to: "TAU-R003"</code> in JSON and <code>(owed to TAU-R003)</code> in the
+  human output, and counted in the summary. It stays an error: the exit code
+  is unchanged. <code>cargo tauten baseline</code> refuses to record owed sites.</li>
+</ul>
+<h5 id="v0.3.0-changed">Changed</h5>
+<ul>
+<li><strong><code>proofs/claims.json</code> format version 2</strong> carries <code>check_inputs</code> per claim;
+  <code>cargo tauten proofs</code> writes it. 0.3.0 reads versions 1 and 2; a version 1
+  record (no <code>check_inputs</code>) is decided by the crate-level fingerprint as
+  before, so nothing is recalibrated at upgrade. An older <code>cargo-tauten</code>
+  refuses a version 2 record by name. Version 2 is also the version of a
+  pending merge record; the two shapes are told apart by the <code>state</code> key (a
+  pending record has it and no <code>claims</code>). Ship-level reuse ignores
+  <code>check_inputs</code>. <code>cargo tauten proofs export</code> still writes version 1
+  without them, so a shipped record is read by older consumers.</li>
+</ul></section><section class="release" id="v0.2.2" aria-labelledby="v0.2.2-h"><h2 id="v0.2.2-h"><a class="anchor" href="#v0.2.2">0.2.2</a></h2><p class="release-meta small muted"><time datetime="2026-11-29">2026-11-29</time> · <a href="https://github.com/tauten-dev/tauten/releases/tag/v0.2.2">Release v0.2.2</a></p><h5 id="v0.2.2-added">Added</h5>
+<ul>
+<li><strong>A checksummed prebuilt binary per release</strong> (#102). The release workflow
+  builds a static <code>cargo-tauten</code> for <code>x86_64-unknown-linux-musl</code> in the
+  pinned tools image from the commit both gates passed on, and attaches it
+  with <code>SHA256SUMS</code> to the tag's GitHub release, whose notes name the Rust
+  toolchain the Clippy profile was qualified with. A rehearsal keeps the
+  same files as a workflow artifact. <code>--version</code> of such a binary prints
+  the version, commit and toolchain.</li>
+<li><code>cargo tauten check</code> prints a note when the active <code>clippy-driver</code> is
+  from another Rust release than the one tauten was qualified with
+  (informational; not a finding, no verdict changes).</li>
+</ul>
+<h5 id="v0.2.2-changed">Changed</h5>
+<ul>
+<li>
+<p><strong>An interrupted proof gate run keeps its finished mutant calibrations</strong>
+  (#98). Each mutant result is saved to <code>target/tauten-proofs-partial.json</code>
+  as the gate reports it; the next run reuses it only under the bindings
+  ship reuse uses (same commit and claim, claim-wide and mutant inputs
+  unchanged, decided by <code>binding::fresh</code>) and runs the rest through
+  <code>[gate] try</code>. The side file is never promoted into <code>proofs/claims.json</code>
+  (whose format is unchanged) and is deleted when a run records.</p>
+</li>
+<li>
+<p><strong>The total-shape audit is a reusable module</strong> (#90). <code>totalOver</code> and
+  <code>subjectOf</code> move out of the proofs template's <code>Audit.lean</code> into
+  <code>Proofs/TautenTotal.lean</code> (<code>Tauten.Total</code>, imports <code>Lean</code> and <code>Aeneas</code>
+  only), with the audited library as a parameter and
+  <code>Tauten.Total.report</code> printing <code>TOTAL</code>/<code>SPEC</code> per function.
+  <code>init --proofs</code> writes it; the template audit uses it and prints the same
+  lines as before. ADOPTING lists it with its checksum.</p>
+</li>
+</ul>
+<h5 id="v0.2.2-fixed">Fixed</h5>
+<ul>
+<li><code>cargo tauten generated</code> no longer leaves a Docker network behind on each
+  run. A generator ran from a scratch copy named per process, so Compose
+  created a new project and network every time until the daemon ran out of
+  address pools ("all predefined address pools have been fully subnetted").
+  It now uses one project name, <code>tauten-generated</code>, unless
+  <code>COMPOSE_PROJECT_NAME</code> is set, as the proof gate already did. Leftover
+  <code>tauten-generated-&lt;pid&gt;_default</code> networks can be removed with
+  <code>docker network rm</code>.</li>
+</ul></section><section class="release" id="v0.2.1" aria-labelledby="v0.2.1-h"><h2 id="v0.2.1-h"><a class="anchor" href="#v0.2.1">0.2.1</a></h2><p class="release-meta small muted"><time datetime="2026-11-28">2026-11-28</time> · <a href="https://github.com/tauten-dev/tauten/releases/tag/v0.2.1">Release v0.2.1</a></p><p>Milestone 0.2.1: when proof results may be reused (#79, #80, #83) and
+early refusals (#77, #81).</p>
+<h5 id="v0.2.1-changed">Changed</h5>
+<ul>
+<li><strong>Ship-level reuse is bound to the whole translation and to complete
+  definitions</strong> (#79, #80). A claim's inputs follow its function across
+  every file under <code>proofs/Extracted/</code>, and also bind the extracted
+  instances, every extracted declaration its proof files mention, and Lean
+  module-system imports. A <code>proofs/mutants.py</code> mutant is bound to its whole
+  entry plus the rest of the file. A mutant whose kill requires that nothing
+  else fails is bound to every Lean file. Incomplete binding (unknown
+  mutant, unresolved function, nested namespaces) is never reused. Staleness
+  of a mutant's own inputs is decided per mutant. <strong>The first ship run after
+  upgrading re-runs every mutant once</strong>; recorded translation and proof
+  fingerprints are unchanged.</li>
+<li><strong>Refused before the gate starts</strong> (#77, #81): an unexcused weakening
+  (TAU-R002), a pending merge record the run may not replace, and a
+  <code>[[mutant]]</code> whose site does not occur exactly once. The record is left
+  byte-identical and no gate process starts. A gate can refuse the same way
+  by reporting a <code>preflight</code> stage; the template <code>gate.py</code> does, and
+  <code>gate.py --preflight</code> runs only that check.</li>
+<li>Ship prints which mutants it ran and which it reused.</li>
+<li><strong>The proof gate is bounded</strong> (#82; RFC
+  <code>2026-11-28-bounded-build-resources</code>). The proofs container gets a CPU,
+  memory (no swap) and task limit, by default 8 CPUs and 12 GiB
+  (<code>TAUTEN_PROOFS_CPUS</code>, <code>TAUTEN_PROOFS_MEMORY</code>), and the gate keeps mutant
+  jobs × Lean threads within the CPUs it was given rather than the host's
+  count. A timeout kills the whole process group, and a build cut short
+  (exit status other than 1, or <code>Lean exited with code N</code>, N ≠ 1) is
+  reported as a failure, never as a kill. The <code>init --proofs</code> template gets
+  the same limits.</li>
+</ul>
+<h5 id="v0.2.1-fixed">Fixed</h5>
+<ul>
+<li>An inert <code>[workspace.package].version</code> bump is pinned to keep every kill
+  and subsumption (#75; regression test, no behaviour change).</li>
+</ul>
+<h5 id="v0.2.1-documentation">Documentation</h5>
+<ul>
+<li>What a ship-level run binds and what it does not, and when it re-runs
+  everything once (#78).</li>
+</ul></section><section class="release" id="v0.2.0" aria-labelledby="v0.2.0-h"><h2 id="v0.2.0-h"><a class="anchor" href="#v0.2.0">0.2.0</a></h2><p class="release-meta small muted"><time datetime="2026-11-21">2026-11-21</time> · <a href="https://github.com/tauten-dev/tauten/releases/tag/v0.2.0">Release v0.2.0</a></p><p>Milestone 0.2: #65, #64 and #60 (release issue #70). #61, #62, #66 and #68
 carry forward; adopter trials never gate a release.</p>
 <h5 id="v0.2.0-breaking">Breaking</h5>
 <ul>
@@ -521,10 +664,10 @@ shared proof gate (#35) and bounded capability reads (#64) moved to 0.2.</p>
 <li>Rule tables missing a rule the checker emits are rejected.</li>
 <li>Releases use crates.io trusted publishing.</li>
 </ul></section><section class="release" id="v0.0.1" aria-labelledby="v0.0.1-h"><h2 id="v0.0.1-h"><a class="anchor" href="#v0.0.1">0.0.1</a></h2><p class="release-meta small muted"><time datetime="2026-11-18">2026-11-18</time> · <a href="https://github.com/tauten-dev/tauten/releases/tag/v0.0.1">Release v0.0.1</a></p><p>First release.</p></section>
-<p class="small muted">Reproduced from <a href="https://github.com/tauten-dev/tauten/blob/bac9fdd1f4f2390f8c7fe2d95a6bc878e6149f42/CHANGELOG.md"><code>CHANGELOG.md</code></a> at <code>bac9fdd</code>. 1 clause naming an adopting project is left out.</p>
+<p class="small muted">Reproduced from <a href="https://github.com/tauten-dev/tauten/blob/e95ced37741dbb7d7c0f3dd76b6dab1c99de173c/CHANGELOG.md"><code>CHANGELOG.md</code></a> at <code>e95ced3</code>. 1 clause naming an adopting project is left out.</p>
 </div>
 </main>
-<footer class="site-footer"><div class="wrap"><ul><li>MIT</li><li><a href="/changelog/">Changelog</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li><li><a href="https://github.com/tauten-dev/tauten/issues/new/choose">Feedback</a></li><li><a href="https://crates.io/crates/cargo-tauten">crates.io</a></li><li><a href="https://docs.rs/tauten/0.2.0/tauten/">docs.rs</a></li><li>built from tauten@<a href="https://github.com/tauten-dev/tauten/tree/bac9fdd1f4f2390f8c7fe2d95a6bc878e6149f42"><code>bac9fdd</code></a></li><li><label class="theme" hidden>Theme <select id="theme-select"><option value="system">System</option><option value="light">Paper</option><option value="dark">Paper dark</option></select></label></li></ul></div></footer>
+<footer class="site-footer"><div class="wrap"><ul><li>MIT</li><li><a href="/changelog/">Changelog</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li><li><a href="https://github.com/tauten-dev/tauten/issues/new/choose">Feedback</a></li><li><a href="https://crates.io/crates/cargo-tauten">crates.io</a></li><li><a href="https://docs.rs/tauten/0.3.0/tauten/">docs.rs</a></li><li>built from tauten@<a href="https://github.com/tauten-dev/tauten/tree/e95ced37741dbb7d7c0f3dd76b6dab1c99de173c"><code>e95ced3</code></a></li><li><label class="theme" hidden>Theme <select id="theme-select"><option value="system">System</option><option value="light">Paper</option><option value="dark">Paper dark</option></select></label></li></ul></div></footer>
 <script src="/assets/copy.js?v=9977e598" defer></script>
 </body>
 </html>
