@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog · tauten</title>
-<meta name="description" content="What each tauten release changed, up to 0.3.0.">
+<meta name="description" content="What each tauten release changed, up to 0.6.0.">
 <link rel="canonical" href="https://tauten.dev/changelog/">
 <meta property="og:title" content="Changelog · tauten">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tauten.dev/changelog/">
-<meta property="og:description" content="What each tauten release changed, up to 0.3.0.">
+<meta property="og:description" content="What each tauten release changed, up to 0.6.0.">
 <meta property="og:image" content="https://tauten.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -29,10 +29,279 @@
 </div></header>
 <main id="main">
 <div class="wrap page-head"><h1>Changelog</h1>
-<p class="lede">What each release changed, from <a href="https://github.com/tauten-dev/tauten/blob/e95ced37741dbb7d7c0f3dd76b6dab1c99de173c/CHANGELOG.md"><code>CHANGELOG.md</code></a> at <code>e95ced3</code>.</p></div>
+<p class="lede">What each release changed, from <a href="https://github.com/tauten-dev/tauten/blob/3c5c5dd682bdf435767f042b686fb7b5ed045de8/CHANGELOG.md"><code>CHANGELOG.md</code></a> at <code>3c5c5dd</code>.</p></div>
 <div class="wrap">
-<nav aria-label="Releases"><ol class="releases"><li><a href="#v0.3.0">0.3.0</a> <time datetime="2026-11-29">2026-11-29</time></li><li><a href="#v0.2.2">0.2.2</a> <time datetime="2026-11-29">2026-11-29</time></li><li><a href="#v0.2.1">0.2.1</a> <time datetime="2026-11-28">2026-11-28</time></li><li><a href="#v0.2.0">0.2.0</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.1.0">0.1.0</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.0.6">0.0.6</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.0.5">0.0.5</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.0.4">0.0.4</a> <time datetime="2026-11-20">2026-11-20</time></li><li><a href="#v0.0.3">0.0.3</a> <time datetime="2026-11-19">2026-11-19</time></li><li><a href="#v0.0.2">0.0.2</a> <time datetime="2026-11-18">2026-11-18</time></li><li><a href="#v0.0.1">0.0.1</a> <time datetime="2026-11-18">2026-11-18</time></li></ol></nav>
-<section class="release" id="v0.3.0" aria-labelledby="v0.3.0-h"><h2 id="v0.3.0-h"><a class="anchor" href="#v0.3.0">0.3.0</a></h2><p class="release-meta small muted"><time datetime="2026-11-29">2026-11-29</time> · <a href="https://github.com/tauten-dev/tauten/releases/tag/v0.3.0">Release v0.3.0</a> · <a href="https://docs.rs/tauten/0.3.0/tauten/">docs.rs</a></p><h5 id="v0.3.0-added">Added</h5>
+<nav aria-label="Releases"><ol class="releases"><li><a href="#v0.6.0">0.6.0</a> <time datetime="2026-11-30">2026-11-30</time></li><li><a href="#v0.5.0">0.5.0</a> <time datetime="2026-11-30">2026-11-30</time></li><li><a href="#v0.4.0">0.4.0</a> <time datetime="2026-11-30">2026-11-30</time></li><li><a href="#v0.3.0">0.3.0</a> <time datetime="2026-11-29">2026-11-29</time></li><li><a href="#v0.2.2">0.2.2</a> <time datetime="2026-11-29">2026-11-29</time></li><li><a href="#v0.2.1">0.2.1</a> <time datetime="2026-11-28">2026-11-28</time></li><li><a href="#v0.2.0">0.2.0</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.1.0">0.1.0</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.0.6">0.0.6</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.0.5">0.0.5</a> <time datetime="2026-11-21">2026-11-21</time></li><li><a href="#v0.0.4">0.0.4</a> <time datetime="2026-11-20">2026-11-20</time></li><li><a href="#v0.0.3">0.0.3</a> <time datetime="2026-11-19">2026-11-19</time></li><li><a href="#v0.0.2">0.0.2</a> <time datetime="2026-11-18">2026-11-18</time></li><li><a href="#v0.0.1">0.0.1</a> <time datetime="2026-11-18">2026-11-18</time></li></ol></nav>
+<section class="release" id="v0.6.0" aria-labelledby="v0.6.0-h"><h2 id="v0.6.0-h"><a class="anchor" href="#v0.6.0">0.6.0</a></h2><p class="release-meta small muted"><time datetime="2026-11-30">2026-11-30</time> · <a href="https://github.com/tauten-dev/tauten/releases/tag/v0.6.0">Release v0.6.0</a> · <a href="https://docs.rs/tauten/0.6.0/tauten/">docs.rs</a></p><p>RFC <code>2026-11-30-record-provenance-and-ship-bindings</code>, steps 1 to 5 (#85,</p>
+<h3 id="v0.6.0-91-94-92">91, #94, #92).</h3>
+<h5 id="v0.6.0-added">Added</h5>
+<ul>
+<li><strong><code>tauten_check_kernel::provenance</code></strong> (#85): <code>meets(required, recorded,
+  sources)</code> decides whether a proof record meets a level. Full needs a
+  full-level record whose every mutant result was observed by it; ship needs
+  a record of either level with no result of unknown origin; a record whose
+  level is unknown, such as one written before version 3, meets nothing.
+  Proved in <code>proofs/Tauten/Provenance.lean</code> (<code>meets_full_iff</code>,
+  <code>meets_ship_iff</code>, <code>unknown_level_never_meets</code>, <code>carried_never_full</code>,
+  <code>full_implies_ship</code>, <code>meets_examples</code>) with five mutants.</li>
+<li><strong>Record format version 3</strong> (#85). <code>proofs/claims.json</code> records the
+  <code>cargo-tauten</code> that wrote it (<code>tool</code>: name, version, and the revision when
+  built from a checkout), the <code>level</code> of the run (<code>full</code> or <code>ship</code>) and, for
+  every mutant result, its <code>source</code> (<code>observed</code> by this run, or <code>carried</code>
+  from an earlier one) and <code>observed_at</code>, the commit of the run that observed
+  it (absent when not known). A result resumed from an interrupted run is
+  <code>carried</code>. Provenance is not an input: adding it stales nothing.
+  Versions 1 and 2 are still read (their level and sources are unknown);
+  an older <code>cargo-tauten</code> refuses a version 3 record by name. <code>proofs
+  export</code> still writes version 1.</li>
+<li><strong><code>cargo tauten proofs --check-record [--require-level full|ship]</code></strong>
+  (#85): is the committed record present, conserved (TAU-R002), fresh
+  (TAU-R003), proved and, when asked, of the required level? Read-only: no
+  gate, no Docker, the record is untouched. Exit 0 when every control
+  passes, 1 when one does not, 2 when tauten could not run. The controls
+  are decided by the proved <code>control::admit</code>, the level by <code>provenance::meets</code>.</li>
+<li><strong>Gate code is bound at ship level</strong> (#91). Every file under <code>proofs/</code>
+  that is neither Lean, Markdown, <code>claims.toml</code>, <code>claims.json</code> nor
+  <code>mutants.py</code> (scripts, Compose files, configuration), and every file under
+  a new <code>[gate] code = [...]</code> entry (files or directories outside <code>proofs/</code>,
+  such as a Compose file), is an input of every claim. Changing the image
+  pin in a script re-calibrates every claim.</li>
+<li>
+<p><strong>Tool identity is bound at ship level</strong> (#91). A gate may print
+  <code>{"tool": "&lt;name&gt;", "identity": "&lt;id&gt;"}</code> lines before its <code>tools</code> stage;
+  they are recorded as <code>tool:&lt;name&gt;</code> inputs of every claim. A ship (or
+  resumed) run whose gate reports other tools than the recorded ones stops
+  the gate, exits 1 and leaves the record untouched; the message names the
+  tool and both identities and says to run <code>cargo tauten proofs</code> (full). A
+  record with no tool identity is never reused across at ship level
+  (<code>unbound:tools</code>, one line says what to print). The stock template and
+  tauten's own gate print the image ID and the versions of Lean, Charon and
+  Aeneas; <code>proofs/run.sh</code> resolves the image ID and passes it through
+  Compose as <code>TAUTEN_PROOFS_IMAGE_ID</code>.</p>
+</li>
+<li>
+<p><strong>The audit says what each proof uses</strong> (#94). The stock template's
+  <code>Audit.lean</code> and tauten's own print <code>USES &lt;theorem&gt;: [...]</code>: the extracted
+  declarations in the transitive closure of the constants of the theorem's
+  checked proof term (followed through definitions and theorems of the
+  extracted and proof libraries). Auxiliary declarations (<code>f._proof_1</code>,
+  <code>f.match_1</code>), which Lean shares between identical definitions, are
+  followed but not reported. On tauten's own 75 claims the control reports
+  no miss. A gate may report them as <code>{"theorem":
+  "...", "uses": [...]}</code> lines (the stock <code>gate.py</code> and <code>proofs/report.py</code>
+  do). On every recording run <code>cargo tauten proofs</code> checks them against the
+  claim's bound <code>lean:</code> inputs, with the proved <code>registry::conserves</code>; a
+  declaration the scanner did not bind is a warning (a defect of the scanner:
+  please report it), is recorded as <code>unbound:uses:&lt;declaration&gt;</code>, and the
+  claim is re-calibrated on every ship run until the binding is fixed. A gate
+  that prints no <code>uses</code> line has no such control, as before.</p>
+</li>
+<li><strong>A mutant result may say which translation files it changed</strong> (#92):
+  <code>"changed": ["Extracted/Core/Plan.lean"]</code> on a mutant line, recorded with
+  the result. The stock template gate reports it. A gate may also report
+  <code>"rebuilt": [...]</code> (the Lean files its build rebuilt under the mutant); it
+  is a control, not recorded: a rebuilt file that holds more than imports
+  and is outside the mutant's import cone makes the mutant <code>unbound</code> (a
+  warning; it is re-run on every ship run).</li>
+<li><strong><code>[gate] mutant_roots = ["Proofs.lean"]</code></strong> (#92): the Lean files the
+  gate's mutant stage builds (paths relative to <code>proofs/</code>). The stock
+  template sets it (it builds <code>lake build Proofs</code>). Without the key the
+  mutant stage is taken to build every Lean file.</li>
+<li><strong><code>[gate] mutants = [...]</code></strong> (#92): files or directories holding the
+  definitions of mutants that neither <code>[[mutant]]</code> nor <code>proofs/mutants.py</code>
+  defines; such a mutant is bound to the bytes of every file under them
+  (before: unbound, never reused). Without the key nothing changes.</li>
+<li><strong><code>cargo tauten proofs --level ship</code></strong> prints, for each exact-set mutant
+  bound to an import cone, how many Lean files it is bound to and the files
+  it changed.</li>
+</ul>
+<h5 id="v0.6.0-changed">Changed</h5>
+<ul>
+<li><strong>A proof file's mention binding is narrower</strong> (#94). A bare name binds a
+  longer declaration (<code>f</code> for <code>ns.f</code>) only when the namespace dropped from it
+  is in scope in that file (an <code>open</code> of it, or a <code>namespace</code> block); a
+  name written after a <code>.</code> whose first part is not a namespace of the
+  translation (<code>x.f</code>, <code>(e).f</code>, <code>|&gt;.f</code>) is field notation and binds every
+  declaration it is a suffix of, which today's scanner missed for <code>x.method</code>;
+  comments and plain strings bind nothing. A file that exports names, renames
+  on <code>open</code>, declares notation, macros or syntax (except an <code>attr</code> syntax),
+  interpolates strings, leaves a comment or string open, continues an <code>open</code>
+  on the next line, or imports a proof file that does any of these, keeps
+  the broad rule of 0.2.1. Every claim's <code>lean:</code> inputs may change: one
+  recalibration (the same as the one above).</li>
+<li><strong>Exact-set mutants are bound to an import cone</strong> (#92). A mutant whose
+  kill requires that nothing else fails (an exact <code>direct</code> set, or a custom
+  gate's) and whose result reports <code>changed</code> is bound to the paths and bytes
+  of the files that import a changed file (and are built by the mutant
+  stage, and hold more than imports), the changed files, and everything these
+  import, instead of every Lean file. It falls back to every Lean file when
+  the gate reported no <code>changed</code>, a listed file is gone, or an import
+  resolves to neither a project file nor a package of <code>lake-manifest.json</code>
+  or <code>lakefile.toml</code>. Conditions it rests on, named in <code>proofs/TRUST.md</code>:
+  <code>LEAN.module-isolation</code> and <code>EXTRACT.item-local</code>. <code>check</code>'s freshness
+  reads the committed record's <code>changed</code> the same way.</li>
+<li><strong>The ship-versus-full trial</strong> (#112) generates the shapes the narrowing
+  depends on (translation files importing each other, proof files importing
+  a subset of them and each other, bare, qualified, field and decoy
+  mentions, an audit file importing everything, an unrelated file imported or
+  not by the build) and plants two wrong narrowings beside the historical
+  defects: the mention rule without field notation, and an import cone
+  without downward imports. Both are found.</li>
+<li><strong>One recalibration for every adopter.</strong> The first ship run after
+  upgrading finds no recorded tool identity and runs the full gate; the
+  record it writes is version 3. A gate that prints no <code>tool</code> line keeps
+  working at full level and is not reused across at ship level until it does.
+  <code>check</code> does not judge the level (the record's freshness is unchanged by
+  this release); use <code>proofs --check-record</code>.</li>
+<li><strong>CI timeouts.</strong> The hosted gate job (CI and release) allows 120 minutes,
+  up from 60 (the scanner mutation gate now tests 285 mutants), and the
+  proofs job 300, up from 150 (a full run took over two and a half hours on a
+  slow runner). A timeout is still a failure: <code>publish</code> needs both jobs.</li>
+</ul></section><section class="release" id="v0.5.0" aria-labelledby="v0.5.0-h"><h2 id="v0.5.0-h"><a class="anchor" href="#v0.5.0">0.5.0</a></h2><p class="release-meta small muted"><time datetime="2026-11-30">2026-11-30</time> · <a href="https://github.com/tauten-dev/tauten/releases/tag/v0.5.0">Release v0.5.0</a></p><h5 id="v0.5.0-added">Added</h5>
+<ul>
+<li><strong><code>tauten_check_kernel::campaign</code></strong> (experimental; #103; RFC
+  <code>2026-11-27-executable-property-playground</code>): what a campaign of generated
+  cases showed. <code>seen</code> folds the cases into the <code>control::Seen</code> a control is
+  judged by (an empty or all-rejected campaign never passes; a timeout, a
+  missing tool or a broken case decides neither a pass nor a named failure),
+  <code>keep</code> decides whether a shrink candidate replaces the reproducer (only a
+  failure of the same property does; infrastructure aborts) and <code>calibrated</code>
+  says whether the required set has a negative control. Seven theorems in
+  <code>proofs/Tauten/Campaign.lean</code> and seven mutants; the module may be removed
+  in a later 0.x release if the experiment ends.</li>
+<li><strong><code>playground/scenarios</code></strong> (unpublished, outside the workspace, own
+  lockfile, tier <code>edge</code>): a Proptest-based runner for executable properties,
+  with a queue example (a planted FIFO defect, a no-op control and an
+  independent list model). Each case runs in a fresh directory with empty
+  HOME, XDG and TMP, argv arrays, a deadline, an output limit and a
+  process-group kill. Every verdict is the kernel's (<code>campaign</code>, <code>control</code>,
+  <code>binding</code>, <code>badge</code>); the result is <code>Tested</code>. Its tests run in the gate.</li>
+<li><strong>Ship-planner trial</strong> (#112; <code>playground/scenarios</code>, tested evidence only,
+  no new claim or badge): for a generated project (extracted-file layout,
+  cross-file callees, claims, defined and undefined mutants, a kill table
+  read by a stand-in gate) and a generated sequence of edits,
+  <code>cargo tauten proofs --level ship</code> from the previous record must equal
+  <code>--level full</code> on the same tree (claims, outcomes, badges, assumptions,
+  each mutant's status, broken theorems and exact direct witnesses). The
+  pre-0.2.1 behaviours of #79 (per-file closure of <code>lean:</code> inputs) and #80
+  (empty fingerprint for an unknown mutant definition) are planted in a
+  patched copy of the sources, never in the shipped crates, and both are
+  found and reduced to a replayable project and edit; an edit that changes
+  no byte is a rejected case; without those controls the campaign reports
+  <code>uncalibrated</code>. It runs in the gate.</li>
+</ul></section><section class="release" id="v0.4.0" aria-labelledby="v0.4.0-h"><h2 id="v0.4.0-h"><a class="anchor" href="#v0.4.0">0.4.0</a></h2><p class="release-meta small muted"><time datetime="2026-11-30">2026-11-30</time> · <a href="https://github.com/tauten-dev/tauten/releases/tag/v0.4.0">Release v0.4.0</a></p><h5 id="v0.4.0-breaking">Breaking</h5>
+<ul>
+<li><strong>A stamp is bound to its subject, its incarnation and its revision</strong>
+  (#96; RFC <code>2026-11-30-subject-bound-stamps</code>). <code>tauten::origin::Versioned</code>
+  is replaced by <code>Marked</code>, whose <code>mark()</code> returns a <code>Mark { subject,
+  incarnation, revision }</code>; <code>Stale</code> is replaced by the enum <code>Refused</code>
+  (<code>OtherSubject</code>, <code>OtherIncarnation</code>, <code>Stale</code>), which <code>Stamped::verify</code> and
+  the <code>revalidate</code> that <code>#[derive(Bindings)]</code> generates (as
+  <code>Refused::Stale</code>) return; <code>Stamped::version()</code> is replaced by
+  <code>Stamped::mark()</code>. A subject that implements only <code>Versioned</code> no longer
+  compiles; there is no shim. Before, a stamp minted for one instance was
+  accepted by another instance at the same version.</li>
+</ul>
+<p>Migration:</p>
+<p><code>rust
+  // before
+  impl Versioned for Queue { fn version(&amp;self) -&gt; u64 { self.version } }
+  // after: an identity, an incarnation, and a revision that never wraps
+  impl Marked for Queue {
+      fn mark(&amp;self) -&gt; Mark {
+          Mark { subject: self.id, incarnation: self.epoch, revision: self.revision }
+      }
+  }
+  // and on a change: self.revision = advance(self.revision).expect("...");
+  // (None means start a new incarnation); match Err(Refused::Stale) where
+  // you matched Err(Stale).</code></p>
+<p>The producer contract is stated on <code>Marked</code>: distinct subjects get
+  distinct <code>subject</code> values; a subject recreated, restored or cloned into a
+  diverging copy takes a new <code>incarnation</code>; <code>revision</code> changes with every
+  relevant change and never returns within an incarnation.</p>
+<h5 id="v0.4.0-added">Added</h5>
+<ul>
+<li><strong>A lock on the shape of persisted types, with recorded dispositions</strong>
+  (#113; RFC <code>2026-11-30-persisted-shape-lock</code>; the lock half of #25). A
+  project declares the items written to a store that outlives one run
+  (<code>[[workspace.metadata.tauten.persisted]]</code>: <code>name</code>, <code>items</code> as
+  <code>path.rs::Item</code> or a whole file, <code>codec</code> packages). tauten fingerprints
+  each item as written (attributes except doc comments, generics, fields
+  and variants in order with their attributes, names and types; not
+  visibility, comments or formatting) and each codec package's version in
+  <code>Cargo.lock</code>, and commits them in <code>tauten-persisted.lock</code>. A declared
+  shape that no longer matches is <strong>TAU-R005</strong> (deny in every tier, workspace
+  scope, so <code>--package</code> lists it as not run) until
+  <code>cargo tauten persisted --accept &lt;name&gt; --disposition
+  &lt;identical|rewritten|migrated&gt; --reason "..."</code> records what happens to the
+  bytes already written (<code>--disposition retired</code> for a removed declaration;
+  <code>--record</code> locks new entries and is refused while one changed;
+  <code>cargo tauten persisted</code> alone prints the status and exits 1 unless
+  current). A project that declares nothing sees no change. No new kernel
+  function: "the lock is current" is <code>binding::fresh</code>, "the last step is the
+  shape the lock holds" is <code>binding::same_bytes</code>, "the lock may be rewritten"
+  is <code>registry::conserves</code> with the disposition as the amendment
+  (<code>registry::kept</code> refuses one for an entry that did not change), an entry
+  tauten could not read is never clean (<code>rule::clean</code>) and the lock's format
+  version is <code>version::admit</code>. The scanner is tested, not proved, and is the
+  named condition <code>SHAPE.source-determines-bytes</code> (<code>proofs/TRUST.md</code>); it
+  does not see the definition of a field's type unless declared, macro
+  output, hand-written <code>Serialize</code> impls unless their file is declared, or
+  active <code>cfg</code> branches. The agent profile gains a paragraph, so TAU-R004
+  asks for <code>cargo tauten init --refresh-profile</code>.</li>
+<li>
+<p><strong>Subsumption under the allocation bound</strong> (#89, RFC
+  2026-11-30-subsumption-under-allocation-bound). A function that grows a
+  <code>Vec</code> can never have an unconditional <code>total</code> theorem (the Aeneas model of
+  <code>Vec::push</code> fails at <code>usize::MAX</code> elements). A <code>total</code> theorem whose only
+  hypotheses are instances of tauten's one admitted assumption,
+  <code>ALLOC.object-size</code> (<code>Tauten.Alloc.SliceFits</code> / <code>VecFits</code>, with a numeral
+  element size, over the function's own input collections, from the
+  vendored <code>Proofs/TautenAlloc.lean</code>), now credits the findings inside the
+  function as <strong>subsumed under</strong> that assumption: a warning, counted apart
+  (<code>subsumed_under</code> in JSON, <code>N subsumed under named assumptions</code> in the
+  summary, <code>proved under named assumptions</code> in <code>obligations</code>), never
+  called proved. A theorem with any other hypothesis grants no credit; an
+  unconditional total theorem is credited exactly as before; a project that
+  declares no assumption sees the same output. The decisions are the
+  proved kernel's: <code>outcome::total_ok</code> (nine theorems of the RFC's table,
+  <code>total_ok_spec</code>, <code>unnamed_hypothesis_never_total</code>, <code>under_needs_admitted</code>,
+  <code>total_ok_undeclared_and_total</code>), <code>subsume::ground</code> and <code>subsume::credit</code>
+  (<code>ground_spec</code>, <code>unconditional_iff</code>, <code>assumed_iff</code>,
+  <code>unadmitted_never_grounds</code>, <code>credit_spec</code>, <code>credit_agrees_with_standing</code>,
+  <code>assumed_never_plain</code>, <code>none_never_credits</code>, <code>credit_examples</code>), with
+  mutants. A claim opts in with <code>assumes = ["ALLOC.object-size"]</code>, the
+  witness <code>Tauten.Alloc.satisfiable</code> and <code>total</code> naming the theorem; it
+  gets no credit when it declares any other assumption or when its
+  <code>TautenAlloc.lean</code> is not byte-identical to the running CLI's. The element
+  size literal is reviewed text (the file says how to make the compiler
+  decide it). <code>init --proofs</code> writes <code>Proofs/TautenAlloc.lean</code>; the
+  template <code>Audit.lean</code> prints <code>TOTAL-UNDER &lt;theorem&gt; &lt;f&gt; [IDs]</code> and the
+  gate passes it on as the <code>total</code> event with an <code>under</code> key.</p>
+</li>
+<li>
+<p>Kernel <code>stamp</code> module (<code>tauten-check-kernel</code>): <code>verify(minted, now)</code>
+  names the first differing field in field order, and <code>advance(revision)</code>
+  is the next revision, <code>None</code> when exhausted, never wrapping. Nine
+  theorems (<code>verify_spec</code>, <code>current_iff</code>, <code>other_subject_refused</code>,
+  <code>other_incarnation_refused</code>, <code>stale_refused</code>, <code>verify_refl</code>,
+  <code>advance_strict</code>, <code>advance_none_iff</code>, <code>advanced_is_stale</code>) and six
+  kernel mutants. <code>tauten</code> now depends on <code>tauten-check-kernel</code> also without the
+  <code>fs</code> feature; <code>tauten::origin</code> re-exports <code>Mark</code> and <code>advance</code>. The
+  example <code>Counter</code> of <code>tauten-proof-instances</code> gains an identity and an
+  incarnation, its claims gain <code>other_subject_refused</code>,
+  <code>other_incarnation_refused</code>, <code>check_mark</code> and <code>exhausted_unchanged</code>, and
+  the mutants <code>subject-not-minted</code> (macro), <code>subject-ignored</code> and
+  <code>incarnation-ignored</code> (runtime).</p>
+</li>
+</ul>
+<h5 id="v0.4.0-changed">Changed</h5>
+<ul>
+<li>TAU-H001 explanation documents the package override <code>[profile.release.package.&lt;crate&gt;] overflow-checks = true</code> as an adopter-side option tauten does not check, with its measured limit (#88): generic and <code>#[inline]</code> code takes the instantiating crate's setting, so the proposed kernel-scoped rule TAU-H002 was not built (RFC <code>2026-11-30-kernel-overflow-checks</code>, decision log).</li>
+<li>Human output: a workspace-scope finding (TAU-R003 on the proof record,
+  TAU-R004 on the agent profile, TAU-R005 on the persisted lock) is located
+  as <code>(workspace)</code> instead of <code>(untiered crate ``)</code>.</li>
+</ul></section><section class="release" id="v0.3.0" aria-labelledby="v0.3.0-h"><h2 id="v0.3.0-h"><a class="anchor" href="#v0.3.0">0.3.0</a></h2><p class="release-meta small muted"><time datetime="2026-11-29">2026-11-29</time> · <a href="https://github.com/tauten-dev/tauten/releases/tag/v0.3.0">Release v0.3.0</a></p><h5 id="v0.3.0-added">Added</h5>
 <ul>
 <li><code>cargo tauten proofs --level ship --plan</code> (#93): print what a ship run
   would re-run and why (per claim fresh or stale with the first input that
@@ -664,10 +933,10 @@ shared proof gate (#35) and bounded capability reads (#64) moved to 0.2.</p>
 <li>Rule tables missing a rule the checker emits are rejected.</li>
 <li>Releases use crates.io trusted publishing.</li>
 </ul></section><section class="release" id="v0.0.1" aria-labelledby="v0.0.1-h"><h2 id="v0.0.1-h"><a class="anchor" href="#v0.0.1">0.0.1</a></h2><p class="release-meta small muted"><time datetime="2026-11-18">2026-11-18</time> · <a href="https://github.com/tauten-dev/tauten/releases/tag/v0.0.1">Release v0.0.1</a></p><p>First release.</p></section>
-<p class="small muted">Reproduced from <a href="https://github.com/tauten-dev/tauten/blob/e95ced37741dbb7d7c0f3dd76b6dab1c99de173c/CHANGELOG.md"><code>CHANGELOG.md</code></a> at <code>e95ced3</code>. 1 clause naming an adopting project is left out.</p>
+<p class="small muted">Reproduced from <a href="https://github.com/tauten-dev/tauten/blob/3c5c5dd682bdf435767f042b686fb7b5ed045de8/CHANGELOG.md"><code>CHANGELOG.md</code></a> at <code>3c5c5dd</code>. 1 clause naming an adopting project is left out.</p>
 </div>
 </main>
-<footer class="site-footer"><div class="wrap"><ul><li>MIT</li><li><a href="/changelog/">Changelog</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li><li><a href="https://github.com/tauten-dev/tauten/issues/new/choose">Feedback</a></li><li><a href="https://crates.io/crates/cargo-tauten">crates.io</a></li><li><a href="https://docs.rs/tauten/0.3.0/tauten/">docs.rs</a></li><li>built from tauten@<a href="https://github.com/tauten-dev/tauten/tree/e95ced37741dbb7d7c0f3dd76b6dab1c99de173c"><code>e95ced3</code></a></li><li><label class="theme" hidden>Theme <select id="theme-select"><option value="system">System</option><option value="light">Paper</option><option value="dark">Paper dark</option></select></label></li></ul></div></footer>
+<footer class="site-footer"><div class="wrap"><ul><li>MIT</li><li><a href="/changelog/">Changelog</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li><li><a href="https://github.com/tauten-dev/tauten/issues/new/choose">Feedback</a></li><li><a href="https://crates.io/crates/cargo-tauten">crates.io</a></li><li><a href="https://docs.rs/tauten/0.6.0/tauten/">docs.rs</a></li><li>built from tauten@<a href="https://github.com/tauten-dev/tauten/tree/3c5c5dd682bdf435767f042b686fb7b5ed045de8"><code>3c5c5dd</code></a></li><li><label class="theme" hidden>Theme <select id="theme-select"><option value="system">System</option><option value="light">Paper</option><option value="dark">Paper dark</option></select></label></li></ul></div></footer>
 <script src="/assets/copy.js?v=9977e598" defer></script>
 </body>
 </html>

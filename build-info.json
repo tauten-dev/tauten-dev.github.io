@@ -1,8 +1,8 @@
 {
-  "core_commit": "e95ced37741dbb7d7c0f3dd76b6dab1c99de173c",
-  "core_date": "2026-11-29",
-  "built_at": "2026-11-29T18:51:50+00:00",
-  "rules": 44,
+  "core_commit": "3c5c5dd682bdf435767f042b686fb7b5ed045de8",
+  "core_date": "2026-12-01",
+  "built_at": "2026-12-01T09:28:53+00:00",
+  "rules": 45,
   "fixtures": {
     "reject": 43,
     "accept": 6
