@@ -1,4 +1,4 @@
-# core: e95ced37741dbb7d7c0f3dd76b6dab1c99de173c
+# core: 3c5c5dd682bdf435767f042b686fb7b5ed045de8
 # cmd: cargo tauten check --warnings
 # cwd: fixtures/proofs-subsume
 # exit: 1
@@ -28,4 +28,19 @@ error[TAU-N001]: arithmetic operation that can potentially result in unexpected 
   = rule: Checked arithmetic (decided by Clippy)
   = fix: Use `checked_*` and return an error on None, or `saturating_*`/`wrapping_*` when that behaviour is the specification. Say which in a comment. In a kernel crate this is a proof obligation: a recorded proof that the function never fails discharges it (`cargo tauten obligations`).
 
-tauten: 2 error(s), 0 warning(s), 3 subsumed by proofs
+subsumed-under[TAU-P003]: indexing may panic
+  --> sub-kernel/src/lib.rs:50:18 (kernel crate `sub-kernel`)
+  = rule: No panicking index or slice (decided by Clippy)
+  = subsumed by proof Proofs.SubKernel.copy_all_total under ALLOC.object-size (proofs/claims.json; not an error, and not proved: the proof rests on that assumption)
+
+subsumed-under[TAU-N001]: arithmetic operation that can potentially result in unexpected side-effects
+  --> sub-kernel/src/lib.rs:51:9 (kernel crate `sub-kernel`)
+  = rule: Checked arithmetic (decided by Clippy)
+  = subsumed by proof Proofs.SubKernel.copy_all_total under ALLOC.object-size (proofs/claims.json; not an error, and not proved: the proof rests on that assumption)
+
+error[TAU-N001]: arithmetic operation that can potentially result in unexpected side-effects
+  --> sub-kernel/src/lib.rs:61:12 (kernel crate `sub-kernel`)
+  = rule: Checked arithmetic (decided by Clippy)
+  = fix: Use `checked_*` and return an error on None, or `saturating_*`/`wrapping_*` when that behaviour is the specification. Say which in a comment. In a kernel crate this is a proof obligation: a recorded proof that the function never fails discharges it (`cargo tauten obligations`).
+
+tauten: 3 error(s), 0 warning(s), 3 subsumed by proofs, 2 subsumed under named assumptions

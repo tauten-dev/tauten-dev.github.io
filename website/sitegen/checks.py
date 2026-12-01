@@ -97,11 +97,19 @@ def captures(site: Site, allow_stale: bool) -> tuple[list[str], list[str]]:
     return problems, warnings
 
 
+# Rule IDs that were proposed and never built. The changelog, which is the
+# core's CHANGELOG.md verbatim, may name them; no other page may.
+NEVER_BUILT = {
+    "TAU-H002": "kernel-scoped overflow checks, rejected at step 1 (#88)",
+}
+
+
 def rule_ids_in_html(site: Site) -> list[str]:
     ids = site.rule_ids
     out = []
     for path, page in site.pages.items():
-        for found in sorted(set(re.findall(r"TAU-[A-Z]\d{3}", page_text(page))) - ids):
+        allowed = ids | set(NEVER_BUILT) if path == "/changelog/" else ids
+        for found in sorted(set(re.findall(r"TAU-[A-Z]\d{3}", page_text(page))) - allowed):
             out.append(f"{path} mentions {found}, which is not in rules.toml")
     return out
 
