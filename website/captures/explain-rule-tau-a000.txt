@@ -1,4 +1,4 @@
-# core: 3c5c5dd682bdf435767f042b686fb7b5ed045de8
+# core: 236132840f1675cb3316f45ad035fa380222b480
 # cmd: cargo tauten explain TAU-A000
 # cwd: .
 # exit: 0
@@ -10,9 +10,9 @@ Why: The API is banned in this tier; see the specific rule named in the diagnost
 Fix: See the specific rule named in the diagnostic.
 
 Decided by: Clippy
-Decides: No call to an API on the tier's ban list (reported under the specific rule the ban names).
+Decides: No call to an API on the tier's ban list (reported under the specific rule the ban names), including the bans a workspace declares in `[[workspace.metadata.tauten.ban]]` for `kernel` and `core`, which carry the workspace's reason; a declared path that does not resolve where its crate is visible is itself a finding.
 Sees: resolved; complete: yes
-Does not see: Code expanded from macros defined in other crates (clippy skips it); code disabled by `cfg`; build scripts. APIs not on the tier's ban list (clippy.toml), including dependency functions that wrap a banned one; foreign code.
+Does not see: Code expanded from macros defined in other crates (clippy skips it); code disabled by `cfg`; build scripts. APIs not on the tier's ban list (clippy.toml), including dependency functions that wrap a banned one; foreign code. A declared path Clippy cannot match: a trait method named by one of its impls (the call resolves to the trait's method), or a path behind a `cfg` or feature that is off in this build.
 Applies to tests: no
 Exceptions allowed: with #[expect(.., reason)]
   kernel deny

@@ -1,4 +1,4 @@
-# core: 3c5c5dd682bdf435767f042b686fb7b5ed045de8
+# core: 236132840f1675cb3316f45ad035fa380222b480
 # cmd: cargo tauten check --warnings
 # cwd: fixtures/cases
 # exit: 1
@@ -20,6 +20,16 @@ warning[TAU-D001]: docs for function which may panic missing `# Panics` section
 
 error[TAU-A001]: use of a disallowed method `std::time::SystemTime::now`
   --> rej-ambient-clock/src/lib.rs:6:5 (core crate `rej-ambient-clock`)
+  = rule: No ambient authority (decided by Clippy)
+  = fix: Take a capability parameter (for example a `&cap_std::fs::Dir` from `Authority::dir`, `&dyn tauten::cap::Clock`, or `&tauten::cap::Env`) and let an edge crate construct it.
+
+error[TAU-A001]: use of a disallowed method `ureq::get`
+  --> rej-ambient-http/src/lib.rs:6:5 (core crate `rej-ambient-http`)
+  = rule: No ambient authority (decided by Clippy)
+  = fix: Take a capability parameter (for example a `&cap_std::fs::Dir` from `Authority::dir`, `&dyn tauten::cap::Clock`, or `&tauten::cap::Env`) and let an edge crate construct it.
+
+error[TAU-A001]: use of a disallowed method `ureq::Agent::new_with_defaults`
+  --> rej-ambient-http/src/lib.rs:12:5 (core crate `rej-ambient-http`)
   = rule: No ambient authority (decided by Clippy)
   = fix: Take a capability parameter (for example a `&cap_std::fs::Dir` from `Authority::dir`, `&dyn tauten::cap::Clock`, or `&tauten::cap::Env`) and let an edge crate construct it.
 
@@ -82,6 +92,36 @@ warning[TAU-D001]: docs for function which may panic missing `# Panics` section
   --> rej-crate-wide/src/lib.rs:6:1 (core crate `rej-crate-wide`)
   = rule: Documented public API (decided by Rustc)
   = fix: Add a doc comment; document each error variant a function can return under `# Errors`.
+
+error[TAU-T003]: core crate `rej-dep-build` depends on `dep-alpha` ([build-dependencies]), which is not in its `allowed-deps`
+  --> rej-dep-build/Cargo.toml (core crate `rej-dep-build`)
+  = rule: Declared dependency lists are closed (decided by Tauten)
+  = fix: Remove the dependency, move the code to a crate that may use it, or add it to `[package.metadata.tauten] allowed-deps = ["name"]` in a reviewed change.
+
+error[TAU-T003]: core crate `rej-dep-list-unparsed`: tauten could not read its dependency list: `allowed-deps` is not a list of package names
+  --> rej-dep-list-unparsed/Cargo.toml (core crate `rej-dep-list-unparsed`)
+  = rule: Declared dependency lists are closed (decided by Tauten)
+  = fix: Remove the dependency, move the code to a crate that may use it, or add it to `[package.metadata.tauten] allowed-deps = ["name"]` in a reviewed change.
+
+error[TAU-T003]: core crate `rej-dep-renamed` depends on `dep-alpha` ([dependencies]), which is not in its `allowed-deps`
+  --> rej-dep-renamed/Cargo.toml (core crate `rej-dep-renamed`)
+  = rule: Declared dependency lists are closed (decided by Tauten)
+  = fix: Remove the dependency, move the code to a crate that may use it, or add it to `[package.metadata.tauten] allowed-deps = ["name"]` in a reviewed change.
+
+error[TAU-T003]: core crate `rej-dep-target` depends on `dep-alpha` ([target.'cfg(all())'.dependencies]), which is not in its `allowed-deps`
+  --> rej-dep-target/Cargo.toml (core crate `rej-dep-target`)
+  = rule: Declared dependency lists are closed (decided by Tauten)
+  = fix: Remove the dependency, move the code to a crate that may use it, or add it to `[package.metadata.tauten] allowed-deps = ["name"]` in a reviewed change.
+
+error[TAU-T003]: kernel crate `rej-dep-two-keys`: tauten could not read its dependency list: it declares both `allowed-deps` and `kernel-deps`
+  --> rej-dep-two-keys/Cargo.toml (kernel crate `rej-dep-two-keys`)
+  = rule: Declared dependency lists are closed (decided by Tauten)
+  = fix: Remove the dependency, move the code to a crate that may use it, or add it to `[package.metadata.tauten] allowed-deps = ["name"]` in a reviewed change.
+
+error[TAU-T003]: core crate `rej-dep-unlisted` depends on `dep-beta` ([dependencies]), which is not in its `allowed-deps`
+  --> rej-dep-unlisted/Cargo.toml (core crate `rej-dep-unlisted`)
+  = rule: Declared dependency lists are closed (decided by Tauten)
+  = fix: Remove the dependency, move the code to a crate that may use it, or add it to `[package.metadata.tauten] allowed-deps = ["name"]` in a reviewed change.
 
 error[TAU-P003]: indexing may panic
   --> rej-dependent/src/lib.rs:6:22 (core crate `rej-dependent`)
@@ -168,10 +208,10 @@ error[TAU-L001]: infinite loop detected
   = rule: No unbounded loops outside the edge (decided by Clippy)
   = fix: Bound the loop, return a value from it, or move the event loop to the edge.
 
-error[TAU-T003]: kernel crate `rej-kernel-dep` depends on `tauten-check-kernel`, which is not in kernel-deps
+error[TAU-T003]: kernel crate `rej-kernel-dep` depends on `tauten-check-kernel` ([dependencies]), and declares no `allowed-deps`, so it may depend on nothing outside the workspace
   --> rej-kernel-dep/Cargo.toml (kernel crate `rej-kernel-dep`)
-  = rule: Kernel dependencies are allowlisted (decided by Tauten)
-  = fix: Remove the dependency, or list it in `[package.metadata.tauten] kernel-deps = ["name"]` with a justification in review.
+  = rule: Declared dependency lists are closed (decided by Tauten)
+  = fix: Remove the dependency, move the code to a crate that may use it, or add it to `[package.metadata.tauten] allowed-deps = ["name"]` in a reviewed change.
 
 error[TAU-X004]: exception for `clippy::indexing_slicing` (TAU-P003) is not permitted in kernel crates
   --> rej-kernel-exception/src/lib.rs:5:1 (kernel crate `rej-kernel-exception`)
@@ -326,4 +366,4 @@ error[TAU-M001]: wildcard match will also match any future added variants
   = rule: No wildcard arms over enums you own (decided by Clippy)
   = fix: List every variant. Group them with `A | B => ...` if they share behaviour.
 
-tauten: 57 error(s), 8 warning(s)
+tauten: 65 error(s), 8 warning(s)

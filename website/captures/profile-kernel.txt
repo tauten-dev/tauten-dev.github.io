@@ -1,4 +1,4 @@
-# core: 3c5c5dd682bdf435767f042b686fb7b5ed045de8
+# core: 236132840f1675cb3316f45ad035fa380222b480
 # cmd: cargo tauten profile kernel
 # cwd: .
 # exit: 0
@@ -545,6 +545,101 @@ reason = "TAU-A001: ambient network or standard streams"
 [[disallowed-methods]]
 allow-invalid = true
 path = "reqwest::blocking::Client::new"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::get"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::head"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::patch"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::post"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::put"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::delete"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::options"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::connect"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::trace"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::request"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::request_url"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::run"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::agent"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::builder"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::Agent::new"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::AgentBuilder::new"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::Agent::new_with_defaults"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::Agent::new_with_config"
+reason = "TAU-A001: ambient network or standard streams"
+
+[[disallowed-methods]]
+allow-invalid = true
+path = "ureq::config::Config::new_agent"
 reason = "TAU-A001: ambient network or standard streams"
 
 [[disallowed-methods]]

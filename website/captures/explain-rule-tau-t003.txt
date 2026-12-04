@@ -1,20 +1,20 @@
-# core: 3c5c5dd682bdf435767f042b686fb7b5ed045de8
+# core: 236132840f1675cb3316f45ad035fa380222b480
 # cmd: cargo tauten explain TAU-T003
 # cwd: .
 # exit: 0
 # ---
-TAU-T003: Kernel dependencies are allowlisted
+TAU-T003: Declared dependency lists are closed
 
-Why: Each external dependency of the kernel widens what must be trusted and may block proof extraction.
+Why: Each third-party dependency widens what must be trusted; a crate that may not depend on a package cannot call it. The kernel may also be blocked from proof extraction.
 
-Fix: Remove the dependency, or list it in `[package.metadata.tauten] kernel-deps = ["name"]` with a justification in review.
+Fix: Remove the dependency, move the code to a crate that may use it, or add it to `[package.metadata.tauten] allowed-deps = ["name"]` in a reviewed change.
 
 Decided by: Tauten
-Decides: A kernel crate depends only on allowlisted crates outside the workspace.
+Decides: A crate that declares `allowed-deps` (or `kernel-deps` in the kernel) depends only on the listed packages outside the workspace; a kernel crate with no list depends on none; a list tauten could not read is a finding.
 Sees: manifest; complete: yes
-Does not see: Dev- and build-dependencies.
+Does not see: Dev-dependencies; transitive dependencies; the version, source and features of a listed name (`cargo deny` decides sources); crates outside the kernel that declare no list.
 Applies to tests: yes
 Exceptions allowed: with #[expect(.., reason)]
   kernel deny
-  core -
-  edge -
+  core deny
+  edge deny
