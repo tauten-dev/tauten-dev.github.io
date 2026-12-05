@@ -20,6 +20,8 @@ HEADING = re.compile(r"^## (?:(?P<ver>\d+\.\d+\.\d+)(?: \((?P<date>\d{4}-\d{2}-\
 # an adopting project fails the build.
 OMIT = {
     "; `docs/LAYERS.md` writes writfold's crate graph as layers and states what layers cannot express (edge allowlists).": ".",
+    "(#124, from Writfold)": "(#124)",
+    " (Writfold #401)": "",
 }
 ADOPTERS = re.compile(r"\bwritfold\b", re.I)
 
