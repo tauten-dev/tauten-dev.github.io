@@ -1,7 +1,7 @@
 {
-  "core_commit": "236132840f1675cb3316f45ad035fa380222b480",
+  "core_commit": "0200db375e81dd1bb048baad8f832740c9ca4fae",
   "core_date": "2026-12-04",
-  "built_at": "2026-12-04T14:03:46+00:00",
+  "built_at": "2026-12-05T01:17:12+00:00",
   "rules": 45,
   "fixtures": {
     "reject": 50,
