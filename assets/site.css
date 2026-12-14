@@ -83,19 +83,16 @@ select,input[type=checkbox]{cursor:pointer}
 .hero em{color:var(--accent-text)}
 .plumb{display:block;width:100%}
 .pitch{font-size:1.13rem;line-height:1.6;max-width:48ch;color:var(--muted);margin:1.4rem 0}
+.pitch code,.spread p code{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:20px;color:var(--muted);font-size:.9rem}
 .button{display:inline-flex;align-items:center;gap:1.2rem;background:var(--brand);color:var(--bg);border-radius:9px;text-decoration:none;font-size:1rem;font-weight:650;padding:12px 20px}
 .button span{font-size:1.35em;line-height:1}
 .button:hover{background:var(--text)}
 .hero .small{margin:14px 0 0}
-.journey{display:flex;align-items:center;gap:1rem;padding:1.15rem 0;border-top:1px solid var(--border)}
-.journey a{display:flex;flex:auto;align-items:center;justify-content:space-between;gap:1rem;color:var(--brand);font:600 .96rem var(--mono);text-decoration:none;padding:.2rem 0}
-.journey a:hover{text-decoration:underline}
-.journey a:last-child{flex:none}
-.journey a:not(:last-child)::after{content:"→" / "";color:var(--accent-text)}
 .spread{grid-template-columns:1fr 1.9fr;border-top:1px solid var(--border);font-size:1.06rem}
 .spread h2{margin:0 0 1rem}
-.spread ul{padding-left:1.3em}
+.spread.overview{align-items:center;padding-block:2rem;row-gap:.75rem}
+.overview>p{color:var(--muted);margin:0;font-size:1rem}
 .spread>div>:last-child{margin-bottom:0}
 .next{margin-top:24px;font-weight:600}
 @media (min-width:60rem) and (min-height:44rem){.spread>div:first-child{position:sticky;top:2rem;align-self:start}}
@@ -103,7 +100,13 @@ select,input[type=checkbox]{cursor:pointer}
 /* examples: caption, panel, output read as one unit */
 .ex{margin:0 0 16px}
 .ex .panel+.cap,.ex .panel+.panel{margin-top:12px}
-.then{margin:16px 0 8px}
+.then{margin:16px 0}
+.diagnostic{margin:16px 0}
+.diagnostic summary{color:var(--accent-text);font-size:.95rem;font-weight:550;padding:.4rem 0;width:fit-content}
+.diagnostic summary:hover{text-decoration:underline;text-underline-offset:.2em}
+.diagnostic summary code{padding:0;background:none}
+.diagnostic .panel{margin-block:8px 16px}
+.diagnostic .cap+.panel{margin-top:0}
 .cap{font:.77rem/1.5 var(--mono);color:var(--muted);margin:0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;overflow-wrap:anywhere}
 .cap a{color:var(--muted);min-width:0}
 .cap:has(+.panel){padding:9px 16px;background:var(--card);border:1px solid var(--border);border-bottom:none;border-radius:12px 12px 0 0}
@@ -201,7 +204,14 @@ details>summary{cursor:pointer}
 .hero h1{font-size:clamp(2.55rem,13vw,4.5rem)}
 .plumb{max-width:24rem;justify-self:center}
 .page-head{padding-top:40px}
-.journey,.journey a{gap:.4rem;font-size:clamp(.7rem,3.2vw,.92rem)}
+.actions{gap:10px;font-size:.83rem}
+.button{padding-inline:15px;gap:.7rem}
+.home .ex .code{font-size:.79rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.home .ex .code>code{display:block}
+.home .ex .t-p{display:inline-block}
+.home .ex .line:not(.elide){padding-left:2.2em}
+.home .ex .line.hl{padding-left:calc(2.2em + 16px)}
+.home .ex .ln{margin-left:-2.2em}
 .diag .line{padding-left:0!important;text-indent:0!important}
 .copy-line{font-size:clamp(.78rem,3.2vw,.9rem);gap:6px;padding:9px}
 .prompt{display:none}
@@ -209,9 +219,6 @@ details>summary{cursor:pointer}
 }
 @media (max-width:24rem){
 .site-nav a{font-size:.8rem}
-.journey a:not(:last-child)::after{content:none}
-.journey a{flex:none}
-.journey{justify-content:space-between}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{
