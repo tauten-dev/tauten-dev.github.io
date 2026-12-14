@@ -81,8 +81,9 @@ Also checked: WCAG AA contrast of every colour pair in both themes
   the build, or captured CLI output. Nothing is asserted from memory. Every
   code excerpt resolves through `website/snippets.toml`; every output panel
   comes from a capture.
-- Few, sharp examples. The home page has exactly three, each a source panel,
-  its captured output and one "Limit" line: authority as a parameter
+- Few, sharp examples. The home page has exactly three. Show the source,
+  plain-language result and one "Limit" line first; put the captured output
+  in a native disclosure. The examples cover authority as a parameter
   (TAU-A001), declared effects (TAU-F001), and a proof that subsumes a
   finding (`fixtures/proofs-subsume`).
 - Two badges only: `Proved` in the claims table on `/proofs/`, and `Planned`
@@ -93,7 +94,7 @@ Also checked: WCAG AA contrast of every colour pair in both themes
   `/status/#benchmark`, quoted from `docs/DISCIPLINE-PROPOSAL.md`; the bench
   design and reports stay in the core repository.
 - The site describes tauten, not any adopting project.
-- Pages: `/` (pitch, install, three examples, what it does not do; the
+- Pages: `/` (pitch, install, three examples, what a clean check means; the
   examples sit beside the explanation on wide screens), `/start/` (install; the three adoption routes of
   `docs/ADOPTING.md`: advisory trial, opt-in CI check, Lean module only;
   tiers, check, proofs, agent profile, commands), `/proofs/` (what "proved"

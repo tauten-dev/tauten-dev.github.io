@@ -1,4 +1,4 @@
-"""The home page: pitch, install, three examples, what tauten does not do."""
+"""The home page: what the checker does, three examples and their limits."""
 
 from __future__ import annotations
 
@@ -6,14 +6,13 @@ import json
 import re
 
 from . import md
-from .common import install_block
+from .common import HEADLINE, install_block
 from .errors import BuildError
-from .render import diag_html, esc, inline_md, panel
+from .render import esc, inline_md
 from .site import Site
 
-HEADLINE = "Strict Rust.<br>Explicit effects.<br><em>Proofs in Lean.</em>"
-PITCH = ("If a function needs the time, pass it a clock. "
-         "tauten checks rules like this across your Rust workspace and shows you how to fix violations.")
+PITCH = ("tauten is a Rust linter with different rules for each crate’s role. If a core crate reads the "
+         "system clock directly, `cargo tauten check` flags the call and suggests passing in a clock instead.")
 
 
 def mapping_limit(site: Site) -> str:
@@ -33,51 +32,50 @@ def gap(site: Site, starts: str) -> str:
     return " ".join(m.group(1).split())
 
 
-def _example(anchor: str, label: str, heading: str, intro: str, panels: str, limit: str) -> str:
+def _example(anchor: str, label: str, heading: str, intro: str, limit: str, panels: str,
+             command: str, details: str) -> str:
     return f"""<section id="{anchor}" class="spread">
 <div><p class="eyebrow">{label}</p><h2>{heading}</h2>
 <p>{intro}</p><p class="limit"><strong>Limit.</strong> {limit}</p></div>
-<div>{panels}</div></section>"""
-
-
-def _diag(site: Site, text: str, label: str) -> str:
-    return panel(diag_html(text, site.rule_ids), caption="$ cargo tauten check", label=label, diag=True)
+<div>{panels}
+<details class="diagnostic"><summary>View <code>{esc(command)}</code> output</summary>
+{details}</details></div></section>"""
 
 
 def _authority(site: Site) -> str:
-    block = site.captures["check-fixtures"].block("TAU-A001", "rej-ambient-clock")
-    before = site.snippet_panel("ambient-clock", title="rej-ambient-clock/src/lib.rs", tier="core",
+    cap = site.captures["check-fixtures"]
+    block = cap.block("TAU-A001", "rej-ambient-clock")
+    direct = site.snippet_panel("ambient-clock", title="rej-ambient-clock/src/lib.rs", tier="core",
                                 marks={block["line"]: block["column"]}, label="A core crate that reads the clock")
-    after = site.snippet_panel("effects-age", title="acc-effects/src/lib.rs", tier="core",
-                               label="A core crate that takes the clock as a parameter")
-    out = _diag(site, block["text"], "cargo tauten check output for rej-ambient-clock")
+    passed = site.snippet_panel("effects-age", title="acc-effects/src/lib.rs", tier="core",
+                                label="A core crate that takes the clock as a parameter")
+    out = site.capture_panel(cap.name, block["text"], label="Clock diagnostic for rej-ambient-clock")
     return _example(
-        "authority", "01 / Authority", "Pass the clock in",
-        "A core crate can’t read the clock, files or environment directly. An edge crate creates the "
-        "capabilities and passes them in as arguments.",
-        f'<figure class="ex">{before}{out}<p class="then">With the clock as an argument, '
-        f'<code>cargo tauten check</code> reports nothing.</p>{after}</figure>',
-        mapping_limit(site) + ' <span class="muted">(docs/MAPPING.md)</span>',
+        "authority", "01 / Crate roles", "Pass in a clock",
+        'In <a href="/start/#tiers">Cargo.toml</a>, mark your startup crate as <code>edge</code> and '
+        'your library as <code>core</code>. The startup code can pass in the system clock. Your tests '
+        'can pass in a clock set to a fixed time instead. The library code stays the same.',
+        'These rules check your code. Dependencies can still read the clock directly.',
+        f'<figure class="ex">{direct}<p class="then">tauten flags the direct call to <code>now()</code>. '
+        f'This next function passes the check because its caller supplies the clock.</p>{passed}</figure>',
+        cap.cmd, f'{out}<p class="small muted">{site.src("docs/MAPPING.md")}: {mapping_limit(site)}</p>',
     )
 
 
 def _effects(site: Site) -> str:
-    block = site.captures["check-fixtures"].block("TAU-F001", "rej-effects")
-    lines = block["text"].split("\n")
-    if not lines[-1].startswith("  = fix: "):
-        raise BuildError("TAU-F001 block no longer ends with its fix line")
-    shown = diag_html("\n".join(lines[:-1]), site.rule_ids) + '<span class="line elide">  = fix: …</span>'
+    cap = site.captures["check-fixtures"]
+    block = cap.block("TAU-F001", "rej-effects")
     src = site.snippet_panel("effects-load", title="rej-effects/src/lib.rs", tier="core",
                              marks={block["line"]: block["column"]}, label="A function that declares more than it is given")
-    out = panel(shown, caption="$ cargo tauten check", label="cargo tauten check output for rej-effects", diag=True)
     return _example(
-        "effects", "02 / Effects", "Declare what a function can do",
-        '<code>#[effects(..)]</code> states what a function may do. tauten compares it with the parameters '
-        'and return type. Here a read-only directory cannot grant <code>fs_write</code>. The crate sets '
-        '<code>effects = "required"</code>, so the mismatch is an error.',
-        f'<figure class="ex">{src}{out}</figure>',
-        'Parameter types are classified by name, and the effects of called functions are not seen '
-        '(<a href="/rules/tau-f001/">TAU-F001</a>).',
+        "effects", "02 / Effects", "Match the declaration to the inputs",
+        'The <code>#[effects(clock)]</code> line tells readers that the function uses a clock. You can do the same for '
+        'files. Here, <code>load</code> declares that it can write files, but the caller gives it '
+        'a read-only directory.',
+        'tauten checks type names in the signature. It doesn’t follow calls into other functions.',
+        f'<figure class="ex">{src}<p class="then">Remove <code>fs_write</code> from the declaration. '
+        'This crate sets <code>effects = "required"</code>, so tauten treats the mismatch as an error.</p></figure>',
+        cap.cmd, site.capture_panel(cap.name, block["text"], label="Effects diagnostic for load"),
     )
 
 
@@ -86,12 +84,10 @@ def _proof(site: Site) -> str:
     chunks = cap.body.rstrip("\n").split("\n\n")
     first = next((c for c in chunks if c.startswith("subsumed[TAU-N001]") and "lib.rs:8:" in c), None)
     kept = next((c for c in chunks if c.startswith("error[TAU-N001]") and "lib.rs:21:" in c), None)
-    summary = chunks[-1]
-    if not first or not kept or not summary.startswith("tauten: "):
+    if not first or not kept:
         raise BuildError("capture check-proofs-subsume no longer has the blocks the home page shows")
-    out = panel(diag_html(first, site.rule_ids) + '<span class="line elide">…</span>'
-                + diag_html(kept, site.rule_ids) + '<span class="line"> </span>' + diag_html(summary, site.rule_ids),
-                caption=f"$ {esc(cap.cmd)}", label="cargo tauten check output for the proof fixture", diag=True)
+    out = site.capture_panel(cap.name, f"{first}\n\n{kept}", title=f"$ {esc(cap.cmd)} (two excerpts)",
+                             label="One arithmetic finding for each function")
     claims = json.loads(site.data.core.blob("fixtures/proofs-subsume/proofs/claims.json"))["claims"]
     double = next(c for c in claims if c["function"] == "double")
     marks = {}
@@ -103,14 +99,19 @@ def _proof(site: Site) -> str:
     thm = site.snippet_panel("sub-theorem", title="proofs/Proofs/SubKernel.lean", tail="  …",
                              label="The Lean theorem about add_capped")
     return _example(
-        "proofs", "03 / Proofs", "Prove a function can’t fail",
-        "In a kernel crate, you can prove in Lean that a function never fails. tauten then reports its "
-        "arithmetic and indexing findings as subsumed. Without that proof they stay errors.",
-        f'<figure class="ex">{src}<p class="then">The theorem about <code>add_capped</code> has no '
-        f'hypotheses, so it covers every input.</p>{thm}{out}</figure>'
-        f'<p><code>double</code> stays an error. Its claim’s outcome is <code>{esc(double["outcome"])}</code>: '
-        f'“{esc(double["detail"])}.”</p>',
-        inline_md(gap(site, "tauten trusts the project's gate output")) + ' <span class="muted">(docs/STATUS.md, Known gaps)</span>',
+        "proofs", "03 / Optional proofs", "Show why the arithmetic is safe",
+        'What about code that needs no clock or files? Put pure calculations in a <code>kernel</code> crate. '
+        'tauten flags unchecked arithmetic there. You can use <a href="/proofs/">a Lean proof</a> to '
+        'show that a function never fails.',
+        'The check reads a separate proof record. It doesn’t run Lean or prove the whole crate.',
+        f'<figure class="ex">{src}<p class="then">The proof for <code>add_capped</code> covers every input, '
+        'so tauten accepts the arithmetic. The proof for <code>double</code> failed its audit, '
+        'so the error stays.</p></figure>',
+        cap.cmd, f'{out}<p class="then">The result for <code>add_capped</code> is called '
+        f'<em>subsumed</em>. This is the theorem that covers it:</p>{thm}'
+        f'<p>Audit result for <code>double</code>: <code>{esc(double["outcome"])}</code>. '
+        f'“{esc(double["detail"])}.”</p><p class="small muted">{site.src("docs/STATUS.md")}: '
+        + inline_md(gap(site, "tauten trusts the project's gate output")) + '</p>',
     )
 
 
@@ -122,27 +123,26 @@ def build(site: Site) -> None:
     rv = site.data.workspace["workspace"]["package"]["rust-version"]
     body = f"""<div class="wide home">
 <section class="hero"><div>
-<p class="eyebrow">Rust checks for coding agents</p>
+<p class="eyebrow">Cargo checks for you and your coding agent</p>
 <h1>{HEADLINE}</h1>
-<p class="pitch">{PITCH}</p>
-<div class="actions"><a class="button" href="/start/">Get started <span aria-hidden="true">→</span></a>
+<p class="pitch">{inline_md(PITCH)}</p>
+<div class="actions"><a class="button" href="/start/#trial">Try it read-only <span aria-hidden="true">→</span></a>
 <span>Rust {rv}+ with Clippy</span></div>
 {install_block(site, compact=True)}
 </div>{drawing}</section>
-<nav class="journey" id="does" aria-label="On this page">
-<a href="#authority">Authority</a><a href="#effects">Effects</a><a href="#proofs">Proofs</a><a href="#does-not">Limits</a>
-</nav>
+<section class="spread overview" id="does"><div><h2>What the full check reports</h2></div>
+<p>The <a href="/start/#trial">read-only trial</a> checks your workspace structure without editing manifests.
+The <a href="/start/#check">full check</a> also runs the Rust compiler and Clippy. You can use it without Lean.</p></section>
 {_authority(site)}
 {_effects(site)}
 {_proof(site)}
-<section class="spread" id="does-not"><div><p class="eyebrow">Limits</p><h2>What tauten doesn’t do</h2>
+<section class="spread" id="does-not"><div><p class="eyebrow">Limits</p><h2>What a clean check means</h2>
 <p class="small muted">{prov}</p></div>
-<div><ul>
-<li>It is a discipline for the code you write. Dependencies, <code>unsafe</code> and FFI keep ambient access.</li>
-<li>Only the listed theorems are proved. Charon, Aeneas and Lean are trusted.</li>
-<li>We measured defect reduction and did not find it. <a href="/status/#benchmark">Status</a>.</li>
-</ul>
+<div><p>The code passed the rules that ran, apart from any errors you accepted in a <a href="/start/#adopt">baseline</a>. Dependencies, <code>unsafe</code>
+code and FFI can still access the system directly. Only the listed theorems are proved, and those proofs rely
+on Charon, Aeneas and Lean.</p>
+<p><a href="/status/">Known gaps and benchmark results</a></p>
 <p class="next"><a href="/start/">Get started</a> · <a href="/proofs/">Proofs</a> · <a href="/rules/">All {len(site.data.rules)} rules</a></p>
 </div></section>
 </div>"""
-    site.add("/", "tauten: a strict discipline for Rust, with Lean proofs", PITCH, body, full_title=True)
+    site.add("/", "tauten: a Cargo tool for checking Rust code by crate", PITCH.replace("`", ""), body, full_title=True)

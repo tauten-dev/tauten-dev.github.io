@@ -178,7 +178,7 @@ class Site:
 <meta property="og:image" content="{site}/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A plumb weight on a taut wire beside the headline: Strict Rust. Explicit effects. Proofs in Lean.">
+<meta property="og:image:alt" content="A plumb weight on a taut wire beside the headline: Make it clear what your Rust code can do.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F4ED">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#201E1C">

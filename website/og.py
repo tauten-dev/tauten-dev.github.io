@@ -12,7 +12,7 @@ from pathlib import Path
 import subprocess
 import tomllib
 
-from sitegen.pages_home import HEADLINE
+from sitegen.common import HEADLINE
 
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE / "assets"

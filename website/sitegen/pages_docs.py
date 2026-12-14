@@ -148,10 +148,11 @@ def start(site: Site) -> None:
 </ul>
 <p class="small muted">All three, with what each step changes: {site.src("docs/ADOPTING.md")}.</p></section>
 
-<section id="trial"><h2>Advisory trial</h2>
-<p>Install the exact release and the Rust toolchain it is built for. <code>init</code> without <code>--write</code> previews the tier plan; <code>--assume-tier</code> applies it for one run without editing a manifest.</p>
+<section id="trial"><h2>Try a read-only check</h2>
+<p>Run these commands from your Git repository. The trial checks the structure of a disposable copy and leaves your project untouched. It skips the compiler and Clippy, so it won’t flag the <a href="/#authority">clock example</a> from the home page.</p>
+<p><code>init</code> previews the role (tier) for each crate. Replace <code>app</code> below with the name of your startup crate. <code>--assume-tier</code> sets the roles for one run without editing a manifest.</p>
 {site.snippet_panel("adopt-advisory", title="docs/ADOPTING.md", label="Advisory trial commands")}
-{_json_findings(site, "adopt-trial")}
+<details class="diagnostic"><summary>View sample trial results</summary>{_json_findings(site, "adopt-trial")}</details>
 <ul>
 <li><strong>Exit 1</strong> means at least one error-level finding under the assumed tiers. The code still builds. Exit 0: none from the checks that ran; exit 2: tauten could not run.</li>
 <li><strong>Not run:</strong> <code>--structure-only</code> skips Clippy and rustc, so most rules they decide report nothing (the <code>unwrap</code> in this workspace is one, <a href="/rules/tau-p001/">TAU-P001</a>). <code>--no-baseline</code> ignores any baseline. No proof gate runs.</li>

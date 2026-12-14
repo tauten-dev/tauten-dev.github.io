@@ -8,6 +8,8 @@ from .errors import BuildError
 from .render import copy_line
 from .site import Site
 
+HEADLINE = "Make it clear<br>what your Rust<br><em>code can do.</em>"
+
 MEASURED = ("We measured defect reduction and did not find it: 2 escaped defects in 200 unassisted trials; "
             "0 of 120 sampled findings were reachable defects.")
 
