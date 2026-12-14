@@ -160,8 +160,6 @@ class Site:
         if self.repo_public:
             built = f'<a href="{gh}/tree/{self.ref}">{built}</a>'
         footer.append(f"<li>built from tauten@{built}</li>")
-        footer.append('<li><label class="theme" hidden>Theme <select id="theme-select"><option value="system">System</option>'
-                      '<option value="light">Paper</option><option value="dark">Paper dark</option></select></label></li>')
         script_tags = "".join(f'<script src="/assets/{s}?v={v}" defer></script>' for s in ("copy.js", *scripts))
         d = esc(description)
         t = esc(page_title)
@@ -180,24 +178,26 @@ class Site:
 <meta property="og:image" content="{site}/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The tauten mark and the headline: A discipline for Rust, with proofs over the shipped code.">
+<meta property="og:image:alt" content="A plumb weight on a taut wire beside the headline: Strict Rust. Explicit effects. Proofs in Lean.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F3">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151D19">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F4ED">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#201E1C">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v={v}">
 <script src="/assets/theme.js?v={v}"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="wrap bar">
+<header class="wide bar">
 <a class="brand" href="/"><img class="logo-light" src="/assets/tauten-icon.svg" width="24" height="24" alt=""><img class="logo-dark" src="/assets/tauten-icon-dark.svg" width="24" height="24" alt="">tauten</a>
 <nav class="site-nav" aria-label="Primary"><ul>{"".join(nav)}</ul></nav>
-</div></header>
+<label class="theme" hidden>Theme <select id="theme-select"><option value="system">System</option>
+<option value="light">Light</option><option value="dark">Dark</option></select></label>
+</header>
 <main id="main">
 {body}
 </main>
-<footer class="site-footer"><div class="wrap"><ul>{"".join(footer)}</ul></div></footer>
+<footer class="wide site-footer"><ul>{"".join(footer)}</ul></footer>
 {script_tags}
 </body>
 </html>

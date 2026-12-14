@@ -15,17 +15,14 @@ from pathlib import Path
 
 CSS = Path(__file__).resolve().parent / "assets" / "site.css"
 
-TEXT = ["text", "muted", "accent-text", "err", "warn", "ok"]
-SYNTAX = ["sx-k", "sx-f", "sx-t", "sx-s", "sx-m", "sx-a", "sx-c"]
+TEXT = ["text", "muted", "brand", "accent-text", "err", "warn", "ok"]
+SYNTAX = ["sx-k", "sx-t"]
 
 
 def tokens(css: str) -> dict[str, dict[str, str]]:
-    light = re.search(r":root\{(.*?)\}", css, re.S)
-    dark = re.search(r':root\[data-theme="dark"\]\{(.*?)\}', css, re.S)
-    if not light or not dark:
-        raise SystemExit("contrast: token blocks not found in site.css")
-    parse = lambda block: dict(re.findall(r"--([\w-]+):(#[0-9A-Fa-f]{6})", block))
-    return {"light": parse(light.group(1)), "dark": parse(dark.group(1))}
+    colors = re.findall(r"--([\w-]+):\s*light-dark\((#[\da-fA-F]{6}),\s*(#[\da-fA-F]{6})\)", css)
+    return {"light": {key: light for key, light, _ in colors},
+            "dark": {key: dark for key, _, dark in colors}}
 
 
 def rgb(hex_: str) -> tuple[float, float, float]:
@@ -54,19 +51,18 @@ def pairs(t: dict[str, str]) -> list[tuple[str, str, str, str, float]]:
     """(foreground name, fg, background name, bg, minimum)."""
     out = []
     backs = {"bg": t["bg"], "surface": t["surface"], "card": t["card"],
-             "hl-line": mix(t["err"], t["card"], 0.10),
-             "banner": mix(t["warn"], t["bg"], 0.07)}
+             "hl-line": mix(t["err"], t["card"], 0.10)}
     for fg in TEXT:
         for name, bg in backs.items():
             out.append((fg, t[fg], name, bg, 4.5))
     out.append(("err", t["err"], "deny-chip", mix(t["err"], t["card"], 0.12), 4.5))
     out.append(("accent-ink", t["accent-ink"], "accent-text", t["accent-text"], 4.5))
-    # subsumed[...] in diagnostics (.d-sub) on the output panel
-    out.append(("d-sub (ok)", t["ok"], "card", t["card"], 4.5))
+    for button in ("brand", "text"):
+        out.append(("bg", t["bg"], button, t[button], 4.5))
     for fg in SYNTAX:
         for name in ("card", "hl-line"):
             out.append((fg, t[fg], name, backs[name], 4.5))
-    for ui in ("accent", "border-strong", "warn", "ok"):
+    for ui in ("accent-text", "border-strong", "warn", "ok"):
         for name in ("bg", "card"):
             out.append((ui, t[ui], name, backs[name], 3.0))
     return out

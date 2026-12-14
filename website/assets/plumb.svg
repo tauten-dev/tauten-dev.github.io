@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 460" class="plumb" aria-hidden="true" fill="none" stroke="var(--brand)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+  <!-- The tauten mark, drawn as a plumb level. Inlined to inherit the page inks. -->
+  <defs>
+    <pattern id="dots" width="16" height="16" x="10" y="14" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1.2" stroke="none" fill="var(--brand)" opacity=".34"/>
+    </pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <path d="M0 0V5" stroke-width="1.8"/>
+    </pattern>
+    <path id="cross" d="M-8 0H8M0-8V8" stroke-width="1.2"/>
+    <g id="screw">
+      <ellipse rx="6.5" ry="7" fill="var(--bg)"/>
+      <path d="M-3 4 3-4"/>
+    </g>
+    <g id="peg">
+      <ellipse rx="28" ry="31" fill="var(--bg)"/>
+      <ellipse rx="23" ry="26" stroke-width="1"/>
+      <path d="M-9 13C-25 0-8-28 9-16L27-3 8 26Z" fill="var(--brand)"/>
+      <path d="M-1 17C-20 5-1-31 16-18L26-11 10 25Z" fill="var(--card)"/>
+      <path d="M-1 17C-20 5-1-31 16-18L26-11 10 25Z" fill="url(#hatch)"/>
+      <ellipse cx="17" cy="6" rx="18" ry="21" fill="var(--card)"/>
+      <ellipse cx="17" cy="6" rx="12" ry="14" fill="var(--brand)"/>
+      <path d="M10 7 24 4" stroke="var(--card)" stroke-width="3"/>
+    </g>
+    <g id="ticks" stroke-width="1.2">
+      <path d="M0 0v-14m8 14v-6m8 6v-6m8 6v-6m8 6v-6"/>
+    </g>
+  </defs>
+  <rect x="18" y="22" width="464" height="416" fill="url(#dots)" stroke="none"/>
+  <use href="#cross" x="18" y="22"/><use href="#cross" x="482" y="22"/>
+  <use href="#cross" x="18" y="438"/><use href="#cross" x="482" y="438"/>
+
+  <!-- Bevel, end grain and cast shadow. The face rises one unit in five. -->
+  <path d="M35 378 400 305 462 354 96 428Z" fill="url(#hatch)" stroke="none" opacity=".65"/>
+  <g transform="matrix(1 -.2 0 1 88 122)">
+    <path d="M0 0-32-31H315Q321-31 325-27L354 1Z" fill="var(--brand)"/>
+    <path d="M-32-31Q-38-31-38-24V250Q-38 258-32 264L3 297V0Z" fill="var(--bg)"/>
+    <path d="M-32-31Q-38-31-38-24V250Q-38 258-32 264L3 297V0Z" fill="url(#hatch)"/>
+    <path d="M-27-25H323M-21-19H330" stroke="var(--bg)" stroke-width="1"/>
+    <rect width="360" height="300" rx="10" fill="var(--card)" stroke-width="2"/>
+    <rect x="10" y="10" width="340" height="280" rx="5" stroke-width="1"/>
+    <use href="#screw" x="27" y="27"/><use href="#screw" x="333" y="27"/>
+    <use href="#screw" x="27" y="273"/><use href="#screw" x="333" y="273"/>
+    <path d="M58 37V237M302 37V237M28 68H332M180 24V248" stroke-dasharray="4 6" opacity=".55" stroke-width="1"/>
+    <path d="M120 32H240M144 39H216" stroke-width="1"/>
+    <path d="M36 140Q180 328 324 140M44 133Q180 311 316 133" stroke-width="1" opacity=".55"/>
+    <path d="M83 179 75 189M125 206 120 218M235 206 240 218M277 179 285 189"/>
+    <g transform="translate(60 274)">
+      <use href="#ticks"/><use href="#ticks" x="40"/><use href="#ticks" x="80"/>
+      <use href="#ticks" x="120"/><use href="#ticks" x="160"/><use href="#ticks" x="200"/>
+      <path d="M0 0H240V-14"/>
+      <path d="M120-14V8" stroke="var(--copper)" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- A single copper wire over the two spools. -->
+  <path d="M146 178 268 208 390 130" stroke="var(--copper)" stroke-width="7"/>
+  <use href="#peg" x="146" y="178"/><use href="#peg" x="390" y="130"/>
+
+  <!-- Faceted brass bob, with its tip directly above the zero tick. -->
+  <path d="M252 198V220L217 247V295L252 336 287 280V232L252 220" fill="url(#hatch)" stroke="none" opacity=".45"/>
+  <g transform="translate(-6)" stroke="var(--copper)" stroke-width="2">
+    <ellipse cx="274" cy="211" rx="10" ry="13" fill="var(--card)"/>
+    <path d="M269 208 274 209 280 205" stroke-width="6"/>
+    <path d="M262 220 280 216 287 221V235L262 240Z" fill="var(--card)"/>
+    <path d="M262 220 269 225 287 221M269 225V238"/>
+    <path d="M236 252 262 232 287 227 312 241V294L274 341 236 308Z" fill="var(--card)"/>
+    <path d="M236 252 262 232 287 227 275 244 255 265Z" fill="var(--accent-text)"/>
+    <path d="M236 252 255 265V320L236 308Z" fill="var(--copper)"/>
+    <path d="M255 265 293 257V311L255 320Z" fill="var(--copper)"/>
+    <path d="M293 257 312 241V294L293 311Z" fill="var(--card)"/>
+    <path d="M255 320 274 341 293 311Z" fill="var(--accent-text)"/>
+    <path d="M236 308 255 320 274 341Z" fill="var(--copper)"/>
+    <path d="M255 265V319M262 273V306M267 272V285" stroke="var(--card)" stroke-width="1.5"/>
+    <path d="M240 262V305M245 266V308M250 270V311" stroke="var(--card)" stroke-width="1"/>
+    <path d="M299 260V297M305 255V292" stroke-width="1"/>
+  </g>
+</svg>

@@ -1,45 +1,57 @@
 #!/usr/bin/env python3
-"""Render assets/og.png (1200x630) once; the result is committed.
+"""Render assets/og.png (1200x630) with the landing page's headline and artwork.
 
-    uv run --with playwright python website/og.py
+    uv run --with markdown --with pygments --with playwright python website/og.py
 
-It draws the brand mark (read from the core repository at the pinned commit),
-the wordmark, the home page headline and the captured TAU-P001 block as text.
 Set PLAYWRIGHT_CHROMIUM to a Chromium executable if Playwright's own is missing.
+Pass --html to preview the standalone card on stdout without Playwright.
 """
-import html
+import argparse
 import os
+from pathlib import Path
 import subprocess
 import tomllib
-from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from sitegen.pages_home import HEADLINE
 
 HERE = Path(__file__).resolve().parent
-config = tomllib.loads((HERE / "config.toml").read_text())
-core = (HERE.parent / config["core"]).resolve()
-mark = subprocess.check_output(["git", "-C", str(core), "show", f"{config['core_ref']}:assets/brand/tauten-icon.svg"], text=True)
-body = (HERE / "captures" / "check-fixtures.txt").read_text().split("# ---\n", 1)[1]
-block = next(b for b in body.split("\n\n") if b.startswith("error[TAU-A001]") and "rej-ambient-clock" in b)
-lines = []
-for line in block.split("\n"):
-    e = html.escape(line)
-    if line.startswith("error"):
-        e = '<b style="color:#A43D3D">error</b>' + e[5:]
-    lines.append(e)
-page = f"""<!doctype html><html><body style="margin:0;width:1200px;height:630px;background:#F8F8F3;color:#20362D;
-font-family:system-ui,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:0 72px;box-sizing:border-box">
-<div style="display:flex;align-items:center;gap:16px;font-size:44px;font-weight:650;letter-spacing:-.05em">
-<div style="width:64px;height:64px">{mark}</div>tauten</div>
-<h1 style="font-size:62px;line-height:1.08;letter-spacing:-.04em;margin:28px 0 30px;font-weight:650">A discipline for Rust.<br>
-<span style="color:#18765B">Proofs over the shipped code.</span></h1>
-<pre style="margin:0;background:#FDFDF9;border:1px solid #7D8F80;border-left:4px solid #18765B;border-radius:6px;padding:18px 22px;
-font:19px/1.6 'DejaVu Sans Mono',monospace;white-space:pre-wrap">{"<br>".join(lines)}</pre></body></html>"""
-exe = os.environ.get("PLAYWRIGHT_CHROMIUM")
-with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
-    tab = browser.new_page(viewport={"width": 1200, "height": 630})
-    tab.set_content(page)
-    tab.screenshot(path=str(HERE / "assets" / "og.png"))
-    browser.close()
-print("wrote", HERE / "assets" / "og.png")
+ASSETS = HERE / "assets"
+
+
+def card() -> str:
+    config = tomllib.loads((HERE / "config.toml").read_text())
+    core = (HERE.parent / config["core"]).resolve()
+    mark = subprocess.check_output(["git", "-C", str(core), "show",
+                                    f"{config['core_ref']}:assets/brand/tauten-icon.svg"], text=True)
+    return f"""<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8">
+<title>tauten.dev</title><style>
+{(ASSETS / 'site.css').read_text()}
+.hero{{width:1200px;height:630px;padding:0 64px;gap:32px}}
+.hero h1{{font-size:86px;margin:36px 0 0}}
+.brand{{font-size:38px;gap:8px;margin-left:-6px}}
+.brand svg{{width:56px;height:56px}}
+</style></head><body><div class="hero">
+<div><div class="brand">{mark}tauten</div><h1>{HEADLINE}</h1></div>
+{(ASSETS / 'plumb.svg').read_text()}
+</div></body></html>"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--html", action="store_true")
+    if parser.parse_args().html:
+        print(card())
+        return
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM"))
+        tab = browser.new_page(viewport={"width": 1200, "height": 630})
+        tab.set_content(card())
+        tab.screenshot(path=str(ASSETS / "og.png"))
+        browser.close()
+    print("wrote", ASSETS / "og.png")
+
+
+if __name__ == "__main__":
+    main()

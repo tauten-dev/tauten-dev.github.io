@@ -37,6 +37,9 @@ the release switches live in `website/config.toml`:
    refuses its output).
 
 `website/og.py` regenerates `website/assets/og.png` (committed) with Playwright.
+It uses the home page headline, stylesheet and `website/assets/plumb.svg`,
+the editable illustration of the weighted wire in the tauten mark. The site
+inlines the SVG so it uses the current theme's colours.
 
 ## Drift checks (the build fails on any)
 
@@ -90,8 +93,8 @@ Also checked: WCAG AA contrast of every colour pair in both themes
   `/status/#benchmark`, quoted from `docs/DISCIPLINE-PROPOSAL.md`; the bench
   design and reports stay in the core repository.
 - The site describes tauten, not any adopting project.
-- Pages, one column each: `/` (pitch, install, three examples, what it does
-  not do), `/start/` (install; the three adoption routes of
+- Pages: `/` (pitch, install, three examples, what it does not do; the
+  examples sit beside the explanation on wide screens), `/start/` (install; the three adoption routes of
   `docs/ADOPTING.md`: advisory trial, opt-in CI check, Lean module only;
   tiers, check, proofs, agent profile, commands), `/proofs/` (what "proved"
   means, the gate, the claims table, reusing one pinned Lean module, what
@@ -106,8 +109,10 @@ Also checked: WCAG AA contrast of every colour pair in both themes
   the raw agent profile; API docs live on docs.rs.
 - The footer links the changelog and a Feedback link to the core
   repository's issue forms.
-- Palettes: paper (light) and paper-dark, shared with the sibling sites; the
-  theme select in the footer offers System, Paper and Paper dark.
+- Palettes: Alder's warm paper and charcoal with green and copper, shared
+  with Gripsack and Writfold. The header offers System, Light and Dark.
+  Each colour token pairs both values in `light-dark()`; `website/contrast.py`
+  checks the text and UI colours in both modes.
 
 ## Publish
 

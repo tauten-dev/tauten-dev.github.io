@@ -38,9 +38,12 @@ def tier_rows(site: Site) -> list[tuple[str, str, str]]:
     return rows
 
 
-def install_block(site: Site) -> str:
+def install_block(site: Site, *, compact: bool = False) -> str:
     rv = site.data.workspace["workspace"]["package"]["rust-version"]
     cmd = copy_line("cargo install --locked cargo-tauten")
+    if compact:
+        pending = '' if site.published else 'The install command will work from the first release. '
+        return f'{cmd}<p class="small muted">{pending}{status_line(site)}</p>'
     if site.published:
         return (f'{cmd}<p class="small muted">Then run <code>cargo tauten check</code> in your workspace. '
                 f'Needs Rust {rv} or newer, with clippy.</p>')
