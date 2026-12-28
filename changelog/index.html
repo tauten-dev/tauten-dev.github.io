@@ -30,8 +30,30 @@
 </header>
 <main id="main">
 <div class="wrap">
-<p class="small muted">Rendered from <a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/CHANGELOG.md"><code>CHANGELOG.md</code></a> at tauten@<code>44afdc0</code> (adopter repository names generalized).</p>
+<p class="small muted">Rendered from <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/CHANGELOG.md"><code>CHANGELOG.md</code></a> at tauten@<code>861dd89</code> (adopter repository names generalized).</p>
 <h2 id="cl-changelog">Changelog</h2>
+<h3 id="cl-2-0-2-2026-12-28">2.0.2 — 2026-12-28</h3>
+<p>Large-suite in-Lean calibration improvements from an adopter's 673-claim production run (#225):</p>
+<ul>
+<li><strong>Multi-library proof indexing (<code>TautenMachine.Calibrate</code>)</strong>:</li>
+<li>Added <code>buildIndexMulti</code>, <code>modelClusterMulti</code>, and <code>runCalibrationMulti</code>
+    accepting <code>proofLibs : List Name</code> (e.g., <code>[</code>an adopter, <code>Calculus]</code>) so
+    multi-library proof repos index enums (<code>enumAlts</code>/<code>nullaryCtors</code>) and
+    pure-model companion definitions across all proof libraries (<code>*_onto</code>
+    surjectivity lemmas and cross-library model specs).</li>
+<li><strong>Richer pure-model return perturbations</strong>:</li>
+<li>Added <code>Option.none</code> (plus <code>Option.some true/false</code> and <code>Option.some &lt;ctor&gt;</code>),
+    <code>List.nil</code>, <code>Array.mk []</code>, <code>Int</code> (<code>0</code>, <code>1</code>), and <code>Result (Option α)</code> /
+    <code>Result (List α)</code> (<code>ok-none</code>, <code>ok-nil</code>) to <code>returnConstPerturbations</code>.</li>
+<li><strong>Chunked specs &amp; built-in parallel sharding</strong>:</li>
+<li>Added <code>runCalibrationChunks</code> to take chunked <code>List (List ClaimSpec)</code> lists
+    without hitting Lean's <code>maxRecDepth</code> (512) on &gt;500-claim suites.</li>
+<li>Added <code>TAUTEN_CALIBRATE_SHARD=k/n</code> environment support (and optional
+    <code>shardIdx</code>/<code>shardCount</code> parameters) to shard large suites across parallel
+    <code>lake env lean</code> processes (~4× wall-clock speedup on 673-claim suites).</li>
+<li><strong>Config fallback</strong>: <code>V2Config::load_or_default</code> now checks <code>tauten.v2.toml</code>
+  and falls back to <code>tauten.toml</code>.</li>
+</ul>
 <h3 id="cl-2-0-1-2026-12-28">2.0.1 — 2026-12-28</h3>
 <p>Adoption polish for smooth migration from 0.12.x (or greenfield 2.0 workspaces):</p>
 <ul>
@@ -47,14 +69,14 @@
     <code>.sha256</code> to the GitHub Release and publishes <code>ghcr.io/tauten-dev/tauten-lean</code>
     and self-contained <code>ghcr.io/tauten-dev/tauten-cli</code>.</li>
 <li><strong>Agent &amp; developer adoption runbook</strong> (#224):</li>
-<li>Added <a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/docs/ADOPTING-2.0.md">docs/ADOPTING-2.0.md</a> covering container &amp;
+<li>Added <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/ADOPTING-2.0.md">docs/ADOPTING-2.0.md</a> covering container &amp;
     local install, day-1 <code>init</code> + <code>check</code> + <code>modules --write-ratchet</code>, 0.12 → 2.0
     API mapping, and Lean proof migration.</li>
 </ul>
 <h3 id="cl-2-0-0-2026-12-28">2.0.0 — 2026-12-28</h3>
 <p>Clean-slate v2.0 architectural rewrite
-(<a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/docs/rfcs/2026-12-28-v2-clean-slate-architecture.md">RFC</a>,
-<a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/docs/MIGRATING-2.0.md">migration guide</a>; 0.12.x preserved on tag <code>v0.12.0</code> and
+(<a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/rfcs/2026-12-28-v2-clean-slate-architecture.md">RFC</a>,
+<a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/MIGRATING-2.0.md">migration guide</a>; 0.12.x preserved on tag <code>v0.12.0</code> and
 branch <code>v0.12</code>):</p>
 <ul>
 <li><strong>Compiler-resolved MIR/<code>TyCtxt</code> Fact Graph (<code>tauten-driver</code> + <code>tauten-facts</code>)</strong> (#211):
@@ -107,11 +129,11 @@ branch <code>v0.12</code>):</p>
 </ul>
 <h3 id="cl-0-12-0">0.12.0</h3>
 <p>Quick-win release from the v2 clean-slate architecture reset
-(<a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/docs/rfcs/2026-12-28-v2-clean-slate-architecture.md">RFC</a>,
-<a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/docs/MIGRATING-0.12.md">migrating guide</a>):</p>
+(<a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/rfcs/2026-12-28-v2-clean-slate-architecture.md">RFC</a>,
+<a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/MIGRATING-0.12.md">migrating guide</a>):</p>
 <ul>
 <li><strong>60-second single-session in-Lean proof calibration</strong>
-  (<a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/docs/rfcs/2026-12-28-in-lean-proof-calibration.md">RFC</a>, #208, #180, #183):
+  (<a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/rfcs/2026-12-28-in-lean-proof-calibration.md">RFC</a>, #208, #180, #183):
   replaces per-mutant Rust re-extraction (<code>Charon → Aeneas → Lake</code> per mutant)
   with <code>Tauten.Calibrate</code> (<code>proofs/Tauten/TautenCalibrate.lean</code>, shipped in the
   template and <code>TautenMachine.Calibrate</code>), which checks structural non-vacuity,
@@ -139,11 +161,11 @@ branch <code>v0.12</code>):</p>
 <h3 id="cl-0-11-0">0.11.0</h3>
 <ul>
 <li>
-<p>The <a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/docs/ADOPTING.md">one image</a> ships as
+<p>The <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/ADOPTING.md">one image</a> ships as
   <code>ghcr.io/tauten-dev/tauten:0.11.0</code> and <code>:0.11.0-lite</code>. Full includes the
   proof toolchain; both include Kani, TLC and the Rust tools. <code>tools:0.11.0</code>
   aliases lite, as will <code>tools:0.12.0</code>. Gates, CI and the proofs template
-  use the new images. The <a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/docker/tools.lock.toml">lock</a> supplies the pins
+  use the new images. The <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docker/tools.lock.toml">lock</a> supplies the pins
   and checksums (#151, #152, #155).</p>
 </li>
 <li>
@@ -153,7 +175,7 @@ branch <code>v0.12</code>):</p>
 </li>
 <li>
 <p><code>check</code> recognizes <code>cfg(kani)</code> and the names listed in
-  <code>[workspace.metadata.tauten] check-cfg</code>. See the <a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/docs/ADOPTING.md">by-hand examples</a> and their negative controls (#156).</p>
+  <code>[workspace.metadata.tauten] check-cfg</code>. See the <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/ADOPTING.md">by-hand examples</a> and their negative controls (#156).</p>
 </li>
 <li>
 <p><code>cargo tauten tools</code> reports installed tool versions against the release
@@ -173,16 +195,16 @@ branch <code>v0.12</code>):</p>
 </ul>
 <h3 id="cl-0-10-1">0.10.1</h3>
 <ul>
-<li><code>cargo tauten mutants</code> judges Rust package test suites against per-key survivor counts, with tier defaults, changed-crate selection, whole-package shards and opt-in per-test memory limits. <code>init --write</code> creates the list without overwriting existing allowances. See the <a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/docs/ADOPTING.md">schedule and survivor-to-test recipe</a> (#126).</li>
+<li><code>cargo tauten mutants</code> judges Rust package test suites against per-key survivor counts, with tier defaults, changed-crate selection, whole-package shards and opt-in per-test memory limits. <code>init --write</code> creates the list without overwriting existing allowances. See the <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/ADOPTING.md">schedule and survivor-to-test recipe</a> (#126).</li>
 <li>The release builds <code>ghcr.io/tauten-dev/tools:0.10.1</code> with cargo-tauten, Rust/Clippy, cargo-deny and cargo-mutants 27.1.0, independently of the proofs image. The owner approved first publication on 2026-12-12; the tag workflow pushes only after qualification and a smoke test.</li>
 </ul>
 <h3 id="cl-0-10-0-2026-12-10">0.10.0 (2026-12-10)</h3>
 <ul>
-<li><a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/docs/ADOPTING.md">When to run what</a>: local, PR, scheduled
+<li><a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/ADOPTING.md">When to run what</a>: local, PR, scheduled
   and release checks, the limits of proof reuse, and qualification recipes
   for workspaces and binary releases (#135). The gate checks that the release
   workflow cannot publish if qualification failed or was skipped.</li>
-<li><a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/docs/dry-runs/mutation-calibration-2026-12-09.md">Test-suite mutation calibration</a>
+<li><a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/dry-runs/mutation-calibration-2026-12-09.md">Test-suite mutation calibration</a>
   (#126, step 1): changed-line selection missed weakened tests, and counting
   survivors per location-free key hid a swap. The policy remains a draft;
   this release adds neither a tools image nor a <code>cargo tauten mutants</code> command.</li>
@@ -211,7 +233,7 @@ at both versions, and the code is the same.</p>
   Shipped in the template's <code>Proofs/TautenMachine.lean</code>, audited, and used
   by <code>Tauten.MachineWorld.counter_behind_spec</code>.</li>
 <li><code>Tauten.Machine</code> runs and quiet runs (#117,
-  <a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/docs/rfcs/2026-12-04-quiet-runs-of-extracted-machines.md">RFC</a>): <code>rrun</code>
+  <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/rfcs/2026-12-04-quiet-runs-of-extracted-machines.md">RFC</a>): <code>rrun</code>
   (a trace through an extracted step) with <code>rrun_cons_ok</code>, <code>rrun_length</code>,
   <code>rrun_reachable</code>, <code>rinv_run</code> and <code>rrun_of_model</code>; <code>World.quiet</code>,
   <code>QuietStep</code>, <code>QuietSteps</code> and <code>QuietReachable</code> (defined from
@@ -224,7 +246,7 @@ at both versions, and the code is the same.</p>
   <code>countdown</code>, with an adversary that needs quietness and a retrying
   machine that separates the two forms.</li>
 <li><code>Tauten.Machine</code> crash restarts (#122,
-  <a href="https://github.com/tauten-dev/tauten/blob/44afdc03f4602865fb2d7401da1ba105887ca57c/docs/rfcs/2026-12-05-crash-restart-reachability.md">RFC</a>): <code>Crash S W</code>
+  <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/rfcs/2026-12-05-crash-restart-reachability.md">RFC</a>): <code>Crash S W</code>
   (from a world, the restart state and the surviving world; a relation,
   never given the lost state), <code>SysCrashReachable</code> and <code>RSysCrashReachable</code>
   with a <code>restart</code> move, the inductions <code>sys_crash_inv_of_step</code>,
@@ -1258,7 +1280,7 @@ shared proof gate (#35) and bounded capability reads (#64) moved to 0.2.</p>
 <p>First release.</p>
 </div>
 </main>
-<footer class="wide site-footer"><ul><li>MIT / Apache-2.0</li><li><a href="/changelog/">Changelog</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li><li><a href="https://github.com/tauten-dev/tauten/issues/new/choose">Feedback</a></li><li><a href="https://github.com/tauten-dev/tauten/releases/tag/v2.0.1">v2.0.1</a></li><li>built from tauten@<a href="https://github.com/tauten-dev/tauten/tree/44afdc03f4602865fb2d7401da1ba105887ca57c"><code>44afdc0</code></a></li></ul></footer>
+<footer class="wide site-footer"><ul><li>MIT / Apache-2.0</li><li><a href="/changelog/">Changelog</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li><li><a href="https://github.com/tauten-dev/tauten/issues/new/choose">Feedback</a></li><li><a href="https://github.com/tauten-dev/tauten/releases/tag/v2.0.2">v2.0.2</a></li><li>built from tauten@<a href="https://github.com/tauten-dev/tauten/tree/861dd899541e70496ff0a096fcd55a6164f4c602"><code>861dd89</code></a></li></ul></footer>
 <script src="/assets/copy.js?v=5ec4f808" defer></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
-  "core_ref": "44afdc03f4602865fb2d7401da1ba105887ca57c",
-  "latest_release": "2.0.1",
-  "built_at": "2026-12-28T15:52:54+00:00",
+  "core_ref": "861dd899541e70496ff0a096fcd55a6164f4c602",
+  "latest_release": "2.0.2",
+  "built_at": "2026-12-28T17:10:18+00:00",
   "allow_stale_captures": false,
   "pages": 19
 }
