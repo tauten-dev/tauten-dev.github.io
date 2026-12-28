@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://tauten.dev/</loc></url>
   <url><loc>https://tauten.dev/changelog/</loc></url>
+  <url><loc>https://tauten.dev/library/</loc></url>
   <url><loc>https://tauten.dev/proofs/</loc></url>
   <url><loc>https://tauten.dev/rules/</loc></url>
   <url><loc>https://tauten.dev/rules/tau-a008/</loc></url>

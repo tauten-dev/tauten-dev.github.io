@@ -17,28 +17,33 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F4ED">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#201E1C">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=5ec4f808">
-<script src="/assets/theme.js?v=5ec4f808"></script>
+<link rel="stylesheet" href="/assets/site.css?v=960a4e17">
+<script src="/assets/theme.js?v=960a4e17"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="wide bar">
 <a class="brand" href="/"><img class="logo-light" src="/assets/tauten-icon.svg" width="24" height="24" alt=""><img class="logo-dark" src="/assets/tauten-icon-dark.svg" width="24" height="24" alt="">tauten</a>
-<nav class="site-nav" aria-label="Primary"><ul><li><a href="/start/">Start</a></li><li><a href="/proofs/">Proofs</a></li><li><a href="/rules/" aria-current="page">Rules</a></li><li><a href="/status/">Status</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li></ul></nav>
+<nav class="site-nav" aria-label="Primary"><ul><li><a href="/start/">Start</a></li><li><a href="/library/">Library</a></li><li><a href="/proofs/">Proofs</a></li><li><a href="/rules/" aria-current="page">Rules</a></li><li><a href="/status/">Status</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li></ul></nav>
 <label class="theme" hidden>Theme <select id="theme-select"><option value="system">System</option>
 <option value="light">Light</option><option value="dark">Dark</option></select></label>
 </header>
 <main id="main">
-<div class="wrap">
-<p class="eyebrow"><a href="/rules/">Rules</a> / TAU-M002</p>
+<div class="wrap page-head">
+<p class="eyebrow"><a href="/rules/">Rules</a> / Module boundaries / TAU-M002</p>
 <h1><code>TAU-M002</code>: Cross-component dependency violation or stale ratchet</h1>
-<p><span class="badge b-exercised">Proved (under assumptions)</span> <span class="chip">error</span></p>
-<p class="lead">Module depends on another component not listed in allowed_deps (decided by Lean-proved dep_allowed), or a shrink-only ratchet entry grew or became stale.</p>
-<p>Defined in <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/rules.toml"><code>rules.toml</code></a> and documented in <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/RULES.md"><code>docs/RULES.md</code></a>. See <a href="/proofs/#trust">proofs &amp; wiring</a> for what each claim basis trusts.</p>
-<p class="next"><a href="/rules/">← Back to all rules</a></p>
+<div class="facts"><span class="badge b-exercised">Proved (under assumptions)</span> <span class="chip lvl lvl-deny">error</span></div>
+<p class="lede">Module depends on another component not listed in allowed_deps (decided by Lean-proved dep_allowed), or a shrink-only ratchet entry grew or became stale.</p>
+</div>
+<div class="wrap">
+<h2>Claim basis</h2>
+<p>Decided by the Lean-proved <code>tauten-analyzer-kernel</code> over compiler-resolved MIR facts. End-to-end verdicts trust <code>tauten-driver</code>’s MIR extraction and effect catalog (<a href="/proofs/#trust">trust boundary</a>).</p>
+<h2>Source of record</h2>
+<p>Defined in <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/rules.toml"><code>rules.toml</code></a> and documented in <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/RULES.md"><code>docs/RULES.md</code></a>. See <a href="/proofs/#trust">proofs &amp; wiring audit</a> for the planted-miswire tests covering proved kernel decisions.</p>
+<nav class="pn" aria-label="Adjacent rules"><span><a href="/rules/tau-m001/">← <code>TAU-M001</code></a></span><span><a href="/rules/tau-m003/"><code>TAU-M003</code> →</a></span></nav>
 </div>
 </main>
 <footer class="wide site-footer"><ul><li>MIT / Apache-2.0</li><li><a href="/changelog/">Changelog</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li><li><a href="https://github.com/tauten-dev/tauten/issues/new/choose">Feedback</a></li><li><a href="https://github.com/tauten-dev/tauten/releases/tag/v2.0.2">v2.0.2</a></li><li>built from tauten@<a href="https://github.com/tauten-dev/tauten/tree/861dd899541e70496ff0a096fcd55a6164f4c602"><code>861dd89</code></a></li></ul></footer>
-<script src="/assets/copy.js?v=5ec4f808" defer></script>
+<script src="/assets/copy.js?v=960a4e17" defer></script>
 </body>
 </html>

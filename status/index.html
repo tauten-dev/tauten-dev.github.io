@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Status · tauten</title>
-<meta name="description" content="tauten 2.0 status, footprints, and benchmark position">
+<meta name="description" content="tauten 2.0 status, measured speedups, footprints, and benchmark position">
 <link rel="canonical" href="https://tauten.dev/status/">
 <meta property="og:title" content="Status · tauten">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tauten.dev/status/">
-<meta property="og:description" content="tauten 2.0 status, footprints, and benchmark position">
+<meta property="og:description" content="tauten 2.0 status, measured speedups, footprints, and benchmark position">
 <meta property="og:image" content="https://tauten.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -17,31 +17,29 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F4ED">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#201E1C">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=5ec4f808">
-<script src="/assets/theme.js?v=5ec4f808"></script>
+<link rel="stylesheet" href="/assets/site.css?v=960a4e17">
+<script src="/assets/theme.js?v=960a4e17"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="wide bar">
 <a class="brand" href="/"><img class="logo-light" src="/assets/tauten-icon.svg" width="24" height="24" alt=""><img class="logo-dark" src="/assets/tauten-icon-dark.svg" width="24" height="24" alt="">tauten</a>
-<nav class="site-nav" aria-label="Primary"><ul><li><a href="/start/">Start</a></li><li><a href="/proofs/">Proofs</a></li><li><a href="/rules/">Rules</a></li><li><a href="/status/" aria-current="page">Status</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li></ul></nav>
+<nav class="site-nav" aria-label="Primary"><ul><li><a href="/start/">Start</a></li><li><a href="/library/">Library</a></li><li><a href="/proofs/">Proofs</a></li><li><a href="/rules/">Rules</a></li><li><a href="/status/" aria-current="page">Status</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li></ul></nav>
 <label class="theme" hidden>Theme <select id="theme-select"><option value="system">System</option>
 <option value="light">Light</option><option value="dark">Dark</option></select></label>
 </header>
 <main id="main">
+<div class="wrap page-head">
+<p class="eyebrow">Release status · v2.0.2</p>
+<h1>Status &amp; measured footprints</h1>
+<p class="lede">tauten <strong>2.0.2</strong> is tagged and released. All five 2.0 roadmap milestones are shipped.</p>
+</div>
 <div class="wrap">
-<h1>Status</h1>
-<p class="lead">tauten <strong>2.0.2</strong> is tagged and released. All five 2.0 roadmap milestones are shipped.</p>
-
 <h2 id="milestones">2.0 Milestones</h2>
-<div class="table-scroll" tabindex="0" role="region" aria-label="tauten 2.0 milestones"><table class=""><thead><tr><th scope="col">Milestone</th><th scope="col">Scope</th><th scope="col">Status</th></tr></thead><tbody><tr><td>2.0-M1</td><td><code>tauten-driver</code> MIR/TyCtxt Fact Graph extractor</td><td><span class="badge b-exercised">Shipped</span></td></tr><tr><td>2.0-M2</td><td>Lean-proved effect kernel, MIR protocol checks, narrow startup, transitive persisted lock, module cycles</td><td><span class="badge b-exercised">Shipped</span></td></tr><tr><td>2.0-M3</td><td>Sovel-DSL <code>#[refined]</code>, static-only contracts, Lean-proved <code>Pool&lt;T&gt;</code>, <code>Brand&lt;'id&gt;</code>, <code>Marked</code>, <code>durable</code></td><td><span class="badge b-exercised">Shipped</span></td></tr><tr><td>2.0-M4</td><td>Pure-Rust → Lean 4 emitter (<code>emit-lean</code>), <code>#[derive(Conform)]</code>, test helpers, wiring audit</td><td><span class="badge b-exercised">Shipped</span></td></tr><tr><td>2.0-M5</td><td>Clean-slate 2.0 cutover, ~135k LOC legacy deletion, compiled Rust <code>xtask</code>, slim binaries</td><td><span class="badge b-exercised">Shipped</span></td></tr></tbody></table></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="tauten 2.0 milestones"><table class=""><thead><tr><th scope="col">Milestone</th><th scope="col">Scope</th><th scope="col">Status</th></tr></thead><tbody><tr><td>2.0-M1</td><td><code>tauten-driver</code> MIR/TyCtxt Fact Graph extractor</td><td><span class="badge b-exercised">Shipped</span></td></tr><tr><td>2.0-M2</td><td>Lean-proved effect kernel, MIR protocol checks, narrow startup, transitive persisted lock, module cycles</td><td><span class="badge b-exercised">Shipped</span></td></tr><tr><td>2.0-M3</td><td>Sovel-DSL <code>#[refined]</code>, static-only contracts, Lean-proved <code>Pool&lt;T&gt;</code>, <code>Brand&lt;'id&gt;</code>, <code>Marked</code>, <code>durable</code></td><td><span class="badge b-exercised">Shipped</span></td></tr><tr><td>2.0-M4</td><td>Pure-Rust → bare Lean 4 emitter (<code>emit-lean</code>), <code>#[derive(Conform)]</code>, test helpers, wiring audit</td><td><span class="badge b-exercised">Shipped</span></td></tr><tr><td>2.0-M5</td><td>Clean-slate 2.0 cutover, legacy deletion, compiled Rust <code>xtask</code>, slim binaries, sharded large-suite calibration</td><td><span class="badge b-exercised">Shipped</span></td></tr></tbody></table></div>
 
-<h2 id="numbers">Measured footprints</h2>
-<ul>
-<li>Release binary sizes: <code>cargo-tauten</code> = <strong>2.04 MiB</strong>, <code>tauten-driver</code> = <strong>0.50 MiB</strong> (budget: &lt;15 MiB).</li>
-<li>Proof gate (<code>proofs/gate.sh</code>): 16 theorems on standard 3 axioms, 14/14 claims calibrated in ~20s offline.</li>
-<li>Zero Python scripts in repository (replaced by compiled Rust <code>crates/xtask</code>).</li>
-</ul>
+<h2 id="numbers">Measured speedups &amp; footprints</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Measured speedups and footprints"><table class=""><thead><tr><th scope="col">Workload</th><th scope="col">Baseline</th><th scope="col">tauten 2.0</th></tr></thead><tbody><tr><td>Full workspace MIR check (large multi-crate workspace)</td><td><code>11m42s</code> (legacy 0.x)</td><td><strong><code>19.4s</code></strong> (36× faster)</td></tr><tr><td>Full workspace MIR check (medium CLI workspace)</td><td>—</td><td><strong><code>4.65s</code></strong></td></tr><tr><td>Pure Rust → Lean 4 (5-file domain crate)</td><td><code>10.60s</code> / <code>4,000</code> LOC (5 Aeneas errors)</td><td><strong><code>0.15s</code></strong> / <strong><code>253</code> LOC</strong> + <strong><code>0.835s</code></strong> bare Lean</td></tr><tr><td>Kernel proof gate (<code>proofs/gate.sh</code>)</td><td>Hours (per-mutant Rust replay)</td><td><strong><code>~20–25s</code></strong> offline (16 theorems, 14/14 calibrated)</td></tr><tr><td>Large 673-claim multi-library calibration</td><td>Multi-hour Rust mutant replay / <code>6m42s</code> single-session</td><td><strong><code>~2m15s</code></strong> with 4-way <code>TAUTEN_CALIBRATE_SHARD</code></td></tr><tr><td>Release binary sizes &amp; scripts</td><td>18 GB monolith + Python scripts</td><td><strong><code>2.04 MiB</code></strong> CLI + <strong><code>0.50 MiB</code></strong> driver (zero Python)</td></tr></tbody></table></div>
 
 <h2 id="benchmark">Benchmark &amp; no defect-reduction claim</h2>
 <p>tauten makes no defect-reduction claim. From <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/DISCIPLINE-PROPOSAL.md"><code>docs/DISCIPLINE-PROPOSAL.md</code></a>:</p>
@@ -50,6 +48,6 @@
 </div>
 </main>
 <footer class="wide site-footer"><ul><li>MIT / Apache-2.0</li><li><a href="/changelog/">Changelog</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li><li><a href="https://github.com/tauten-dev/tauten/issues/new/choose">Feedback</a></li><li><a href="https://github.com/tauten-dev/tauten/releases/tag/v2.0.2">v2.0.2</a></li><li>built from tauten@<a href="https://github.com/tauten-dev/tauten/tree/861dd899541e70496ff0a096fcd55a6164f4c602"><code>861dd89</code></a></li></ul></footer>
-<script src="/assets/copy.js?v=5ec4f808" defer></script>
+<script src="/assets/copy.js?v=960a4e17" defer></script>
 </body>
 </html>
