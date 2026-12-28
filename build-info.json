@@ -1,12 +1,7 @@
 {
-  "core_commit": "01bc4d373eb32aeb1031e4874166f408210ef773",
-  "core_date": "2026-12-05",
-  "built_at": "2026-12-14T15:02:58+00:00",
-  "rules": 45,
-  "fixtures": {
-    "reject": 50,
-    "accept": 8
-  },
-  "published": true,
-  "allow_stale_captures": false
+  "core_ref": "049f6f979a9e48c51ff4737bfa401640c7d0debb",
+  "latest_release": "2.0.0",
+  "built_at": "2026-12-28T15:36:33+00:00",
+  "allow_stale_captures": false,
+  "pages": 19
 }
