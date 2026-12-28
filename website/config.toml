@@ -1,25 +1,14 @@
-# Site configuration. build.py and capture.py read this file.
+# Site configuration for tauten.dev (tauten 2.0 foundation).
 
-# The core repository and the exact commit the site is built from. Every core
-# file is read with `git show <core_ref>:<path>`, never from the working tree.
-# Both can be overridden on the command line (--core, --core-ref).
 core = "../tauten"
-core_ref = "01bc4d373eb32aeb1031e4874166f408210ef773"
+core_ref = "049f6f979a9e48c51ff4737bfa401640c7d0debb"
 
 site_url = "https://tauten.dev"
 domain = "tauten.dev"
 repository = "tauten-dev/tauten"
 site_repository = "tauten-dev/tauten-dev.github.io"
 
-# Release switch: the crates are on crates.io. When true, the install step
-# shows `cargo install --locked cargo-tauten` plainly and crate cards link to
-# crates.io and docs.rs. When false, the command carries a note that it works
-# from the first release, and there are no crates.io or docs.rs links.
 published = true
 first_release = "0.0.1"
-latest_release = "0.9.1"
-
-# Source switch: tauten-dev/tauten is public. While false, paths into
-# the core repository are shown as plain text, with no github.com links, and
-# the GitHub nav and footer links are left out. Set true once it is public.
+latest_release = "2.0.0"
 repo_public = true
