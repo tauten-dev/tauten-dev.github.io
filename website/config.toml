@@ -1,7 +1,7 @@
 # Site configuration for tauten.dev (tauten 2.0 foundation).
 
 core = "../tauten"
-core_ref = "861dd899541e70496ff0a096fcd55a6164f4c602"
+core_ref = "ce37cf8f54fd6ac773e09c394606c3c930e4c1fd"
 
 site_url = "https://tauten.dev"
 domain = "tauten.dev"
@@ -10,5 +10,5 @@ site_repository = "tauten-dev/tauten-dev.github.io"
 
 published = true
 first_release = "0.0.1"
-latest_release = "2.0.2"
+latest_release = "2.0.3"
 repo_public = true

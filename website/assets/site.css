@@ -155,8 +155,21 @@ section>.panel,.wrap>.panel{margin-bottom:16px}
 .lvl-deny{background:color-mix(in srgb,var(--err) 12%,transparent);color:var(--err);border-color:transparent}
 .lvl-warn{border-color:var(--warn);color:var(--warn)}
 .lvl-none{border-color:transparent;font-weight:400}
-.b-proved{border-color:var(--ok);color:var(--ok)}
-.b-planned{border:1px dashed var(--warn);color:var(--warn)}
+.b-proved,.b-exercised{border-color:var(--ok);color:var(--ok)}
+.b-implemented{border-color:var(--brand);color:var(--brand)}
+.b-planned,.b-specified{border:1px dashed var(--warn);color:var(--warn)}
+blockquote{margin:16px 0;padding:12px 16px;border-left:3px solid var(--accent-text);background:var(--card);border-radius:0 10px 10px 0}
+blockquote p:last-child{margin-bottom:0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-block:24px;border-top:1px solid var(--border)}
+.metric{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.metric-val{font:400 clamp(1.5rem,2.4vw,2rem)/1.1 var(--serif);letter-spacing:-.04em;color:var(--brand);margin:0 0 6px;font-variant-numeric:tabular-nums}
+.metric-label{font-size:.84rem;line-height:1.45;color:var(--muted);margin:0}
+.metric-label strong{color:var(--text)}
+.basis-list{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:1rem}
+.card p{margin:0;font-size:.9rem;color:var(--muted)}
 
 /* tables */
 .table-scroll{overflow-x:auto;max-width:100%;margin:0 0 24px;border:1px solid var(--border);border-radius:12px;background:var(--card)}
@@ -194,6 +207,7 @@ details>summary{cursor:pointer}
 @media (max-width:56rem){
 .spread{grid-template-columns:1fr}
 .hero{column-gap:2%;grid-template-columns:1.35fr 1fr}
+.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:46rem){
 .bar{padding:14px 0}
@@ -206,6 +220,7 @@ details>summary{cursor:pointer}
 .page-head{padding-top:40px}
 .actions{gap:10px;font-size:.83rem}
 .button{padding-inline:15px;gap:.7rem}
+.cards{grid-template-columns:1fr}
 .home .ex .code{font-size:.79rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .home .ex .code>code{display:block}
 .home .ex .t-p{display:inline-block}

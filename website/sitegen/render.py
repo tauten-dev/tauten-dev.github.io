@@ -90,16 +90,18 @@ def diag_html(text: str, rule_ids: set[str]) -> str:
     for line in text.split("\n"):
         e = esc(line)
         hang = 0
-        m = re.match(r"(error|warning|subsumed)(\[([^\]]+)\])?(:.*)$", line)
+        m = re.match(r"(error|warning|subsumed)(\[([^\]]+)\])?(\s+\([^)]+\))?(:.*)$", line)
         if m:
-            sev, ident = m.group(1), m.group(3)
+            sev, ident, basis, rest = m.group(1), m.group(3), m.group(4), m.group(5)
             label = f'<span class="d-{SEV[sev]}">{sev}</span>'
             if ident:
                 inner = esc(ident)
                 if ident in rule_ids:
                     inner = f'<a href="/rules/{ident.lower()}/">{inner}</a>'
                 label += f"[{inner}]"
-            e = label + esc(m.group(4))
+            if basis:
+                label += f'<span class="d-mut">{esc(basis)}</span>'
+            e = label + esc(rest)
             hang = len(line.split(":", 1)[0]) + 2
         elif re.match(r"\s+--> ", line):
             pre = line.index("-->")
@@ -115,6 +117,13 @@ def diag_html(text: str, rule_ids: set[str]) -> str:
             rest = line[pre + 2 + len(lab) + 1:]
             e = esc(line[:pre]) + f'<span class="d-mut">=</span> <span class="d-lab">{lab}:</span>' + esc(rest)
             hang = pre + 2 + len(lab) + 2
+        elif re.match(r"\s+(note|help|fix): ", line):
+            nm = re.match(r"(\s+)(note|help|fix):(.*)$", line)
+            pre, lab, rest = nm.group(1), nm.group(2), nm.group(3)
+            e = esc(pre) + f'<span class="d-lab">{lab}:</span>' + esc(rest)
+            hang = len(pre) + len(lab) + 2
+        elif "failures=0" in line or line.endswith("PASSED") or "extraction drift check OK" in line:
+            e = f'<span class="d-sub">{e}</span>'
         elif re.match(r"\s*(\d+\s*)?\|", line):
             e = f'<span class="d-mut">{e}</span>'
         style = f' style="padding-left:{hang}ch;text-indent:-{hang}ch"' if hang else ""
