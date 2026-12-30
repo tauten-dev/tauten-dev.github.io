@@ -30,20 +30,20 @@
 </header>
 <main id="main">
 <div class="wrap page-head">
-<p class="eyebrow"><a href="/rules/">Rules</a> / Persisted shapes / TAU-P001</p>
+<p class="eyebrow"><a href="/rules/">Rules</a> / Persisted shapes &amp; serialization boundaries / TAU-P001</p>
 <h1><code>TAU-P001</code>: Transitive persisted ADT shape drift</h1>
 <div class="facts"><span class="badge b-implemented">Compiler MIR</span> <span class="chip lvl lvl-deny">error</span></div>
 <p class="lede">A persisted root ADT or any local ADT reachable through its fields changed relative to tauten-persisted.lock.</p>
 </div>
 <div class="wrap">
 <h2>Claim basis</h2>
-<p>Decided directly over <code>rustc</code>’s typed MIR and <code>CoroutineLayout</code> inside your workspace crates. External dependencies and FFI callees are reported explicitly by <code>cargo tauten audit</code>.</p>
+<p>Decided directly over <code>rustc</code>’s typed MIR, HIR, <code>param_env</code> bounds, and <code>CoroutineLayout</code> inside your workspace crates. Shrink-only ratchets on <code>TAU-S050</code>, <code>TAU-P002</code>, <code>TAU-C001..C004</code>, and <code>TAU-U004</code> delegate admission to Lean-proved <code>ratchet_check</code>.</p>
 <h2>Source of record</h2>
-<p>Defined in <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/rules.toml"><code>rules.toml</code></a> and documented in <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/RULES.md"><code>docs/RULES.md</code></a>. See <a href="/proofs/#trust">proofs &amp; wiring audit</a> for the planted-miswire tests covering proved kernel decisions.</p>
-<nav class="pn" aria-label="Adjacent rules"><span><a href="/rules/tau-s051/">← <code>TAU-S051</code></a></span><span><a href="/rules/tau-m001/"><code>TAU-M001</code> →</a></span></nav>
+<p>Defined in <a href="https://github.com/tauten-dev/tauten/blob/e236a4cc6bd59389a1b0f604e906f06e2c4b44f2/rules.toml"><code>rules.toml</code></a> and documented in <a href="https://github.com/tauten-dev/tauten/blob/e236a4cc6bd59389a1b0f604e906f06e2c4b44f2/docs/RULES.md"><code>docs/RULES.md</code></a>. See <a href="/proofs/#trust">proofs &amp; wiring audit</a> for the planted-miswire tests covering proved kernel decisions.</p>
+<nav class="pn" aria-label="Adjacent rules"><span><a href="/rules/tau-s051/">← <code>TAU-S051</code></a></span><span><a href="/rules/tau-p002/"><code>TAU-P002</code> →</a></span></nav>
 </div>
 </main>
-<footer class="wide site-footer"><ul><li>MIT / Apache-2.0</li><li><a href="/changelog/">Changelog</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li><li><a href="https://github.com/tauten-dev/tauten/issues/new/choose">Feedback</a></li><li><a href="https://github.com/tauten-dev/tauten/releases/tag/v2.0.2">v2.0.2</a></li><li>built from tauten@<a href="https://github.com/tauten-dev/tauten/tree/861dd899541e70496ff0a096fcd55a6164f4c602"><code>861dd89</code></a></li></ul></footer>
+<footer class="wide site-footer"><ul><li>MIT / Apache-2.0</li><li><a href="/changelog/">Changelog</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li><li><a href="https://github.com/tauten-dev/tauten/issues/new/choose">Feedback</a></li><li><a href="https://github.com/tauten-dev/tauten/releases/tag/v2.2.0">v2.2.0</a></li><li>built from tauten@<a href="https://github.com/tauten-dev/tauten/tree/e236a4cc6bd59389a1b0f604e906f06e2c4b44f2"><code>e236a4c</code></a></li></ul></footer>
 <script src="/assets/copy.js?v=960a4e17" defer></script>
 </body>
 </html>

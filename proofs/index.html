@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proofs · tauten</title>
-<meta name="description" content="Lean 4 proofs, pure emit-lean benchmark, in-Lean calibration, and trust boundary in tauten 2.0">
+<meta name="description" content="Lean 4 proofs, pure emit-lean contract predicates, in-Lean calibration, and trust boundary in tauten 2.2">
 <link rel="canonical" href="https://tauten.dev/proofs/">
 <meta property="og:title" content="Proofs · tauten">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tauten.dev/proofs/">
-<meta property="og:description" content="Lean 4 proofs, pure emit-lean benchmark, in-Lean calibration, and trust boundary in tauten 2.0">
+<meta property="og:description" content="Lean 4 proofs, pure emit-lean contract predicates, in-Lean calibration, and trust boundary in tauten 2.2">
 <meta property="og:image" content="https://tauten.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -32,20 +32,20 @@
 <div class="wrap page-head">
 <p class="eyebrow">Lean 4.35.0 · standard 3 axioms · zero sorry</p>
 <h1>Proofs, calibration &amp; trust boundary</h1>
-<p class="lede">Every kernel theorem in tauten 2.0 is checked by Lean 4.35.0 using only the three standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code> — never <code>sorry</code>, <code>bv_decide</code>, <code>native_decide</code>, or <code>ofReduceBool</code>) and calibrated in-session via <code>TautenMachine.Calibrate</code>.</p>
+<p class="lede">Every kernel theorem in tauten 2.2 is checked by Lean 4.35.0 using only the three standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code> — never <code>sorry</code>, <code>bv_decide</code>, <code>native_decide</code>, or <code>ofReduceBool</code>) and calibrated in-session via <code>TautenMachine.Calibrate</code>.</p>
 </div>
 <div class="wrap">
-<h2 id="kernels">1. Proved kernels (16 theorems, 14/14 claims calibrated)</h2>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Proved v2 kernels"><table class=""><thead><tr><th scope="col">Kernel crate</th><th scope="col">Extracted functions</th><th scope="col">Theorems</th><th scope="col">In-Lean calibration</th><th scope="col">Status</th></tr></thead><tbody><tr><td><code>tauten-analyzer-kernel</code></td><td><code>mask_at</code>, <code>apply_edge</code>, <code>propagate_pass</code>, <code>copy_masks</code>, <code>propagate</code>, <code>forbidden_bits</code>, <code>violations</code>, <code>budget_clean</code>, <code>dep_allowed</code></td><td>11 theorems</td><td>9/9 calibrated</td><td><span class="badge b-exercised">Proved</span></td></tr><tr><td><code>tauten-pool-kernel</code></td><td><code>find_free</code>, <code>is_live</code>, <code>alloc_slot</code>, <code>free_slot</code>, <code>valid_pair</code></td><td>5 theorems</td><td>5/5 calibrated</td><td><span class="badge b-exercised">Proved</span></td></tr></tbody></table></div>
-<p>Run the full offline extraction drift check, Lean build, axiom audit, and 14-claim perturbation calibration with <code>cargo tauten proofs</code> (wrapping <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/proofs/gate.sh"><code>proofs/gate.sh</code></a>). Downstream proof repos consume <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/lean/tauten-machine/lakefile.toml"><code>lean/tauten-machine</code></a> as a pinned Lake dependency to get <code>TautenMachine.{Machine,Assumption,Alloc,Total,Calibrate}</code>.</p>
+<h2 id="kernels">1. Proved kernels (19 theorems, 16/16 claims calibrated)</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Proved v2 kernels"><table class=""><thead><tr><th scope="col">Kernel crate</th><th scope="col">Extracted functions</th><th scope="col">Theorems</th><th scope="col">In-Lean calibration</th><th scope="col">Status</th></tr></thead><tbody><tr><td><code>tauten-analyzer-kernel</code></td><td><code>mask_at</code>, <code>apply_edge</code>, <code>propagate_pass</code>, <code>copy_masks</code>, <code>propagate</code>, <code>forbidden_bits</code>, <code>violations</code>, <code>budget_clean</code>, <code>dep_allowed</code>, <code>ratchet_check</code>, <code>ratchet_ok</code></td><td>14 theorems</td><td>11/11 calibrated</td><td><span class="badge b-exercised">Proved</span></td></tr><tr><td><code>tauten-pool-kernel</code></td><td><code>find_free</code>, <code>is_live</code>, <code>alloc_slot</code>, <code>free_slot</code>, <code>valid_pair</code></td><td>5 theorems</td><td>5/5 calibrated</td><td><span class="badge b-exercised">Proved</span></td></tr></tbody></table></div>
+<p>Run the full offline parallel extraction drift check, Lean build, axiom audit, and 16-claim perturbation calibration with <code>cargo tauten proofs</code> (wrapping <a href="https://github.com/tauten-dev/tauten/blob/e236a4cc6bd59389a1b0f604e906f06e2c4b44f2/proofs/gate.sh"><code>proofs/gate.sh</code></a>). Downstream proof repos consume <a href="https://github.com/tauten-dev/tauten/blob/e236a4cc6bd59389a1b0f604e906f06e2c4b44f2/lean/tauten-machine/lakefile.toml"><code>lean/tauten-machine</code></a> as a pinned Lake dependency (or prebuilt at <code>/opt/tauten-machine</code> inside <code>tauten-lean:v2.2.0</code>) to get <code>TautenMachine.{Machine,Assumption,Alloc,Total,Calibrate}</code>.</p>
 
-<h2 id="dual">2. Two-lane Lean 4 extraction</h2>
-<p>tauten 2.0 ships two complementary Rust → Lean 4 lanes so pure domain models do not pay the boilerplate cost of imperative borrow-checker extraction:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Two-lane Lean 4 paths"><table class=""><thead><tr><th scope="col">Lane</th><th scope="col">Best suited for</th><th scope="col">Measured speed</th><th scope="col">Lean runtime</th></tr></thead><tbody><tr><td><code>cargo tauten emit-lean</code></td><td>Pure value-oriented <code>#[tauten::pure]</code> domain models, ADTs, and state machines (<code>struct</code>, <code>enum</code>, <code>match</code>)</td><td><code>0.15s</code> emit + <code>0.835s</code> Lean check</td><td>Bare Lean 4 (zero external imports)</td></tr><tr><td>Charon + Aeneas (<code>proofs/gate.sh</code>)</td><td>Imperative <code>no_std</code> kernels with <code>&amp;mut</code>, <code>Vec</code>, slices, and bit-exact machine-width overflow reasoning</td><td><code>~20–25s</code> offline gate (drift + build + 14-claim calibration)</td><td>Aeneas + Lean 4.35.0</td></tr></tbody></table></div>
+<h2 id="dual">2. Two-lane Lean 4 extraction &amp; contract predicates</h2>
+<p>tauten 2.2 ships two complementary Rust → Lean 4 lanes so pure domain models and contract predicates do not pay the boilerplate cost of imperative borrow-checker extraction. In 2.2, <code>emit-lean</code> strips contract debug checks cleanly from <code>#[tauten::pure]</code> bodies, skips Serde derive <code>__Visitor</code>/<code>__Field</code> collisions, supports local helper calls with topological ordering, and adds <code>--predicates-only</code> for standalone <code>*_check</code> / <code>*_requires</code> / <code>*_ensures</code> extraction:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Two-lane Lean 4 paths"><table class=""><thead><tr><th scope="col">Lane</th><th scope="col">Best suited for</th><th scope="col">Measured speed</th><th scope="col">Lean runtime</th></tr></thead><tbody><tr><td><code>cargo tauten emit-lean</code></td><td>Pure value-oriented <code>#[tauten::pure]</code> domain models, ADTs, state machines, and <code>#[refined]</code> / <code>#[requires]</code> / <code>#[ensures]</code> predicates (<code>--predicates-only</code>)</td><td><code>0.15s</code> emit + <code>0.835s</code> Lean check</td><td>Bare Lean 4 (zero external imports)</td></tr><tr><td>Charon + Aeneas (<code>proofs/gate.sh</code>)</td><td>Imperative <code>no_std</code> kernels with <code>&amp;mut</code>, <code>Vec</code>, slices, and bit-exact machine-width overflow reasoning</td><td><code>~20–25s</code> offline gate (parallel extract + build + 16-claim calibration)</td><td>Aeneas + Lean 4.35.0</td></tr></tbody></table></div>
 
 <h3>Head-to-head benchmark (5-file real-world domain crate, 4 CPUs, Lean 4.35.0)</h3>
-<p>Measured on an unmodified 5-file Rust domain crate (<code>ids.rs</code>, <code>plan_view.rs</code>, <code>text.rs</code>, <code>units.rs</code>, <code>lib.rs</code>); full report in <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/docs/v2/pure-lean-benchmark.md"><code>docs/v2/pure-lean-benchmark.md</code></a>:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Pure emit-lean vs Charon and Aeneas benchmark"><table class=""><thead><tr><th scope="col">Metric</th><th scope="col">Charon + Aeneas</th><th scope="col"><code>cargo tauten emit-lean</code></th></tr></thead><tbody><tr><td>Extraction wall time</td><td><code>10.60s</code> (<code>36.7s</code> user CPU)</td><td><strong><code>0.15s</code></strong> (<strong>70× faster</strong>)</td></tr><tr><td>Emitted Lean 4 LOC</td><td><code>4,000</code> lines</td><td><strong><code>253</code> lines</strong> (<strong>15.8× smaller</strong>)</td></tr><tr><td>Extraction errors</td><td><code>5</code> internal errors (partial output only)</td><td><strong><code>0</code> errors</strong> (22 ADTs + 29 pure functions)</td></tr><tr><td>Lean runtime deps</td><td>Full Aeneas + Mathlib</td><td><strong>Bare Lean 4</strong> (zero external imports)</td></tr><tr><td>Lean 4.35.0 typecheck</td><td>Requires <code>-split-files</code> + manual external axioms</td><td><strong><code>0.835s</code></strong> (exit 0)</td></tr><tr><td>Generated style</td><td><code>Result</code> monad + <code>Usize</code> wrappers + <code>WP.spec</code></td><td>Direct OCaml-style <code>structure</code> / <code>inductive</code> / pure <code>def</code> (<code>rfl</code>/<code>simp</code>/<code>omega</code>)</td></tr></tbody></table></div>
+<p>Measured on an unmodified 5-file Rust domain crate (<code>ids.rs</code>, <code>plan_view.rs</code>, <code>text.rs</code>, <code>units.rs</code>, <code>lib.rs</code>); full report in <a href="https://github.com/tauten-dev/tauten/blob/e236a4cc6bd59389a1b0f604e906f06e2c4b44f2/docs/v2/pure-lean-benchmark.md"><code>docs/v2/pure-lean-benchmark.md</code></a>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Pure emit-lean vs Charon and Aeneas benchmark"><table class=""><thead><tr><th scope="col">Metric</th><th scope="col">Charon + Aeneas</th><th scope="col"><code>cargo tauten emit-lean</code></th></tr></thead><tbody><tr><td>Extraction wall time</td><td><code>10.60s</code> (<code>36.7s</code> user CPU)</td><td><strong><code>0.15s</code></strong> (<strong>70× faster</strong>)</td></tr><tr><td>Emitted Lean 4 LOC</td><td><code>4,000</code> lines</td><td><strong><code>253</code> lines</strong> (<strong>15.8× smaller</strong>)</td></tr><tr><td>Extraction errors</td><td><code>5</code> internal errors (partial output only)</td><td><strong><code>0</code> errors</strong> (22 ADTs + 29 pure functions)</td></tr><tr><td>Lean runtime deps</td><td>Full Aeneas + Mathlib</td><td><strong>Bare Lean 4</strong> (zero external imports)</td></tr><tr><td>Lean 4.35.0 typecheck</td><td>Requires <code>-split-files</code> + manual external axioms</td><td><strong><code>0.835s</code></strong> (exit 0)</td></tr><tr><td>Generated style</td><td><code>Result</code> monad + <code>Usize</code> wrappers + <code>WP.spec</code></td><td>Direct OCaml-style <code>structure</code> / <code>inductive</code> / pure <code>def</code> + <code>*_requires</code>/<code>*_ensures</code> (<code>rfl</code>/<code>simp</code>/<code>omega</code>)</td></tr></tbody></table></div>
 <p class="limit"><strong>Honest TCB note.</strong> <code>emit-lean</code> models Rust unsigned/signed integers as unbounded Lean <code>Nat</code>/<code>Int</code> (assuming <code>overflow-checks = true</code> or <code>saturating_*</code> at runtime). Imperative kernels requiring bit-exact machine-width overflow proofs stay on Charon + Aeneas.</p>
 
 <h2 id="calibration">3. Single-session in-Lean calibration (<code>TautenMachine.Calibrate</code>)</h2>
@@ -59,7 +59,7 @@
 <div class="copy-line"><span class="prompt" aria-hidden="true">$</span><code>seq 0 3 | xargs -P4 -I{} env TAUTEN_CALIBRATE_SHARD={}/4 lake env lean Audit.lean</code><button class="copy-btn" type="button" hidden data-copy="seq 0 3 | xargs -P4 -I{} env TAUTEN_CALIBRATE_SHARD={}/4 lake env lean Audit.lean" aria-label="Copy command: Run 4-way sharded calibration">Copy</button></div>
 
 <h2 id="trust">4. Trust boundary &amp; wiring audit</h2>
-<p class="small muted">Rendered directly from <a href="https://github.com/tauten-dev/tauten/blob/861dd899541e70496ff0a096fcd55a6164f4c602/proofs/TRUST.md"><code>proofs/TRUST.md</code></a> at tauten@<code>861dd89</code>.</p>
+<p class="small muted">Rendered directly from <a href="https://github.com/tauten-dev/tauten/blob/e236a4cc6bd59389a1b0f604e906f06e2c4b44f2/proofs/TRUST.md"><code>proofs/TRUST.md</code></a> at tauten@<code>e236a4c</code>.</p>
 <p>Every proof in <code>v2/proofs/</code> is checked by Lean 4.35.0 over the Charon + Aeneas
 extraction of pure <code>no_std</code> Rust kernel crates in <code>v2/crates/</code>, using only
 Lean's three standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code> —
@@ -80,6 +80,11 @@ bits across arbitrary cyclic call/capture graphs.</li>
 budget checking.</li>
 <li><code>dep_allowed_iff</code>: exact soundness and completeness of cross-component
 dependency checking.</li>
+<li><code>ratchet_check_spec</code>, <code>ratchet_ok_iff</code>, <code>ratchet_admit_iff</code> (<code>#242</code>):
+exact soundness, completeness, zero-slack monotonic shrinking (catching
+dead <code>&lt;= limit</code> baseline entries), and no-growth property for unified
+shrink-only ratchets across <code>modules</code>, <code>structure</code>, <code>startup</code>, and
+<code>persisted</code>.</li>
 </ul>
 </li>
 <li><strong><code>tauten-pool-kernel</code></strong> (<code>V2Proofs/Pool.lean</code>, <code>#216</code>, Sovel <code>A05</code>/<code>A06</code>/<code>A07</code>):<ul>
@@ -142,6 +147,13 @@ ignored verdict):</p>
 <td><code>tauten-driver/tests/sovel_checks.rs</code>, <code>tauten-analyzer/tests/wiring_miswires.rs</code></td>
 </tr>
 <tr>
+<td>Unified shrink-only ratchet admission (<code>TAU-M002</code>, <code>TAU-C001..C004</code>, <code>TAU-U004</code>, <code>TAU-S050</code>, <code>TAU-P002</code>)</td>
+<td><code>tauten-v2 check</code> / <code>{modules,structure,startup,persisted}</code></td>
+<td>Observed counts + <code>[*.ratchet_file]</code> TOML baselines -&gt; <code>(actual, limit, recorded)</code></td>
+<td><code>ratchet_check_spec</code>, <code>ratchet_ok_iff</code>, <code>ratchet_admit_iff</code></td>
+<td><code>tauten-analyzer/tests/wiring_miswires.rs</code> (<code>ratchet_check_wiring_catches_dead_zero_entries_and_growth</code>)</td>
+</tr>
+<tr>
 <td>Generational <code>Pool&lt;T&gt;</code> lifecycle &amp; <code>edit_pair</code></td>
 <td><code>tauten::pool::Pool::{insert, get, get_mut, remove, edit_pair}</code></td>
 <td><code>Pool.meta: Vec&lt;SlotMeta&gt;</code> + <code>Handle.raw: RawHandle</code></td>
@@ -167,7 +179,7 @@ ignored verdict):</p>
 </ul>
 </div>
 </main>
-<footer class="wide site-footer"><ul><li>MIT / Apache-2.0</li><li><a href="/changelog/">Changelog</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li><li><a href="https://github.com/tauten-dev/tauten/issues/new/choose">Feedback</a></li><li><a href="https://github.com/tauten-dev/tauten/releases/tag/v2.0.2">v2.0.2</a></li><li>built from tauten@<a href="https://github.com/tauten-dev/tauten/tree/861dd899541e70496ff0a096fcd55a6164f4c602"><code>861dd89</code></a></li></ul></footer>
+<footer class="wide site-footer"><ul><li>MIT / Apache-2.0</li><li><a href="/changelog/">Changelog</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li><li><a href="https://github.com/tauten-dev/tauten/issues/new/choose">Feedback</a></li><li><a href="https://github.com/tauten-dev/tauten/releases/tag/v2.2.0">v2.2.0</a></li><li>built from tauten@<a href="https://github.com/tauten-dev/tauten/tree/e236a4cc6bd59389a1b0f604e906f06e2c4b44f2"><code>e236a4c</code></a></li></ul></footer>
 <script src="/assets/copy.js?v=960a4e17" defer></script>
 </body>
 </html>

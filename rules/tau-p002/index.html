@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAU-P002 · tauten</title>
+<meta name="description" content="Unmarked ADT crosses serialization boundary">
+<link rel="canonical" href="https://tauten.dev/rules/tau-p002/">
+<meta property="og:title" content="TAU-P002 · tauten">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tauten.dev/rules/tau-p002/">
+<meta property="og:description" content="Unmarked ADT crosses serialization boundary">
+<meta property="og:image" content="https://tauten.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F4ED">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#201E1C">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css?v=960a4e17">
+<script src="/assets/theme.js?v=960a4e17"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wide bar">
+<a class="brand" href="/"><img class="logo-light" src="/assets/tauten-icon.svg" width="24" height="24" alt=""><img class="logo-dark" src="/assets/tauten-icon-dark.svg" width="24" height="24" alt="">tauten</a>
+<nav class="site-nav" aria-label="Primary"><ul><li><a href="/start/">Start</a></li><li><a href="/library/">Library</a></li><li><a href="/proofs/">Proofs</a></li><li><a href="/rules/" aria-current="page">Rules</a></li><li><a href="/status/">Status</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li></ul></nav>
+<label class="theme" hidden>Theme <select id="theme-select"><option value="system">System</option>
+<option value="light">Light</option><option value="dark">Dark</option></select></label>
+</header>
+<main id="main">
+<div class="wrap page-head">
+<p class="eyebrow"><a href="/rules/">Rules</a> / Persisted shapes &amp; serialization boundaries / TAU-P002</p>
+<h1><code>TAU-P002</code>: Unmarked ADT crosses serialization boundary</h1>
+<div class="facts"><span class="badge b-implemented">Compiler MIR</span> <span class="chip lvl lvl-deny">error</span></div>
+<p class="lede">Local production ADT crosses a serde/bincode/rkyv/prost serialization boundary without coverage by a #[tauten::persisted] root, [persisted].exempt_types glob, or shrink-only ratchet.</p>
+</div>
+<div class="wrap">
+<h2>Claim basis</h2>
+<p>Decided directly over <code>rustc</code>’s typed MIR, HIR, <code>param_env</code> bounds, and <code>CoroutineLayout</code> inside your workspace crates. Shrink-only ratchets on <code>TAU-S050</code>, <code>TAU-P002</code>, <code>TAU-C001..C004</code>, and <code>TAU-U004</code> delegate admission to Lean-proved <code>ratchet_check</code>.</p>
+<h2>Source of record</h2>
+<p>Defined in <a href="https://github.com/tauten-dev/tauten/blob/e236a4cc6bd59389a1b0f604e906f06e2c4b44f2/rules.toml"><code>rules.toml</code></a> and documented in <a href="https://github.com/tauten-dev/tauten/blob/e236a4cc6bd59389a1b0f604e906f06e2c4b44f2/docs/RULES.md"><code>docs/RULES.md</code></a>. See <a href="/proofs/#trust">proofs &amp; wiring audit</a> for the planted-miswire tests covering proved kernel decisions.</p>
+<nav class="pn" aria-label="Adjacent rules"><span><a href="/rules/tau-p001/">← <code>TAU-P001</code></a></span><span><a href="/rules/tau-m001/"><code>TAU-M001</code> →</a></span></nav>
+</div>
+</main>
+<footer class="wide site-footer"><ul><li>MIT / Apache-2.0</li><li><a href="/changelog/">Changelog</a></li><li><a href="https://github.com/tauten-dev/tauten">GitHub</a></li><li><a href="https://github.com/tauten-dev/tauten/issues/new/choose">Feedback</a></li><li><a href="https://github.com/tauten-dev/tauten/releases/tag/v2.2.0">v2.2.0</a></li><li>built from tauten@<a href="https://github.com/tauten-dev/tauten/tree/e236a4cc6bd59389a1b0f604e906f06e2c4b44f2"><code>e236a4c</code></a></li></ul></footer>
+<script src="/assets/copy.js?v=960a4e17" defer></script>
+</body>
+</html>
