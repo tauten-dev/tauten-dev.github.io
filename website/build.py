@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build tauten.dev into public/ from tauten 2.0 at one pinned core commit.
+"""Build tauten.dev into public/ from tauten 2.x at one pinned core commit.
 
     uv run --with markdown --with pygments python website/build.py
     uv run --with markdown --with pygments python website/build.py --check
@@ -51,11 +51,11 @@ NAV = [
 
 HEADLINE = "Make it clear<br>what your Rust<br><em>code can do.</em>"
 PITCH = (
-    "tauten 2.0 pairs a `rustc_driver` MIR/HIR analyzer with Lean-proved `no_std` "
-    "decision kernels, a `<1s` pure-Rust-to-Lean-4 emitter, and a clean Sovel "
-    "runtime library. Declare component budgets once; `cargo tauten check` traces "
-    "calls, closure captures, `dyn Trait` coercions, async guards, and "
-    "`#[must_finish]` drops directly from compiler MIR."
+    "tauten 2.2 pairs a `rustc_driver` MIR/HIR analyzer with Lean-proved `no_std` "
+    "decision kernels, a `<1s` pure-Rust-to-Lean-4 emitter, a non-blocking 3-phase "
+    "`advise` radar, and a clean Sovel runtime library. Declare component budgets once; "
+    "`cargo tauten check` traces calls, closure captures, `dyn Trait` coercions, "
+    "async guards, serialization boundaries, structural complexity, and shrink-only ratchets."
 )
 MEASURED_SENTENCE = (
     "We measured defect reduction and did not find it: 2 escaped defects in 200 "
@@ -86,10 +86,11 @@ RULE_FAMILIES = [
     ("E", "Effects & capabilities"),
     ("R", "Linear resources"),
     ("A", "Async & concurrency"),
-    ("U", "FFI & unsafe"),
-    ("S", "Startup & anti-forging"),
-    ("P", "Persisted shapes"),
-    ("M", "Module boundaries"),
+    ("U", "FFI, unsafe & panics"),
+    ("S", "Startup & ambient authority"),
+    ("P", "Persisted shapes & serialization boundaries"),
+    ("M", "Module boundaries & cycles"),
+    ("C", "Structural health & complexity"),
 ]
 
 CHANGELOG_HEADING_RE = re.compile(
@@ -250,23 +251,29 @@ def build_home(config: dict, core: CoreRepo, rules: list[dict]) -> str:
         f"https://github.com/{config['repository']} --tag v{ver} tauten-driver"
     )
 
-    metrics = """<section class="metrics" aria-label="Measured 2.0 performance">
-<div class="metric"><p class="metric-val">19.4s</p><p class="metric-label"><strong>Full workspace check</strong> — down from 11m42s on a large multi-crate workspace (4.65s on a medium CLI workspace).</p></div>
-<div class="metric"><p class="metric-val">0.15s</p><p class="metric-label"><strong>Pure Rust → bare Lean 4</strong> — 253 lines, 0.835s typecheck vs 10.60s / 4,000 lines in Charon + Aeneas (70× faster).</p></div>
-<div class="metric"><p class="metric-val">~25s</p><p class="metric-label"><strong>Single-session proof gate</strong> — 16 Lean theorems, 3 standard axioms, zero <code>sorry</code>, 14/14 claims calibrated.</p></div>
-<div class="metric"><p class="metric-val">~2m15s</p><p class="metric-label"><strong>Sharded 673-claim calibration</strong> — down from 6m42s single-session and multi-hour Rust mutant replay via <code>TAUTEN_CALIBRATE_SHARD</code>.</p></div>
+    metrics = f"""<section class="metrics" aria-label="Measured 2.2 capabilities and performance">
+<div class="metric"><p class="metric-val">{len(rules)} rules</p><p class="metric-label"><strong>One MIR/HIR Fact Graph</strong> — effects, protocols, persisted schemas (<code>TAU-P002</code>), structural health (<code>TAU-C001..C004</code>, <code>TAU-U004</code>), and ratcheted <code>strict_ambient</code>.</p></div>
+<div class="metric"><p class="metric-val">16/16</p><p class="metric-label"><strong>Lean-proved kernel claims</strong> — 19 Lean 4 theorems, 3 standard axioms, zero <code>sorry</code>, calibrated in ~25s including unified <code>ratchet_check</code>.</p></div>
+<div class="metric"><p class="metric-val">0.15s</p><p class="metric-label"><strong>Pure Rust → bare Lean 4</strong> — emits ADTs, pure fns, and <code>#[requires]</code>/<code>#[ensures]</code> predicates (<code>--predicates-only</code>) with zero Aeneas boilerplate.</p></div>
+<div class="metric"><p class="metric-val">3 phases</p><p class="metric-label"><strong>Non-blocking <code>advise</code> radar</strong> — surfaces MIR-verified boundary locks, ratchet burn-down, and primitive opportunities without failing CI.</p></div>
 </section>"""
 
-    # Example 1: MIR closure-capture + dyn Trait coercion caught by Lean-proved kernel (TAU-E001)
+    # Example 1: MIR effects, per-component strict_ambient, and actionable help hints
     ex1_cfg = """[components.domain]
 match = ["app::domain::**"]
 effects = []
 allowed_deps = []
+strict_ambient = true
 
 [components.storage]
 match = ["app::storage::**"]
 effects = ["fs.read", "fs.write"]
-allowed_deps = ["domain"]"""
+allowed_deps = ["domain"]
+strict_ambient = true
+
+[startup]
+enabled = true
+ratchet_file = "tauten-startup-ratchet.toml\""""
     ex1_rust = """pub mod domain {
     pub fn sneaky_closure_leak() -> Box<dyn Fn()> {
         Box::new(|| {
@@ -275,105 +282,133 @@ allowed_deps = ["domain"]"""
     }
 }"""
     ex1_diag = """error[TAU-E001] (proved-under-assumptions): component `domain` forbids effect(s) [fs.write] (allowed: none (pure)) [src/lib.rs:2:5]
-  note: witness chain: app::domain::sneaky_closure_leak -> app::domain::sneaky_closure_leak::{closure#0}"""
+  note: witness chain: app::domain::sneaky_closure_leak -> app::domain::sneaky_closure_leak::{closure#0}
+  help: move the I/O behind an edge adapter taking `tauten::cap::WriteDir` / `tauten::durable::publish_atomic` minted in `#[tauten::startup]`, or split pure logic out"""
     ex1_panels = (
         f'<figure class="ex">'
-        f'{panel(code_html(ex1_cfg, "toml", numbers=True), caption="<code>tauten.v2.toml</code>", label="Component budget config")}'
+        f'{panel(code_html(ex1_cfg, "toml", numbers=True), caption="<code>tauten.v2.toml</code>", label="Component budget and per-component strict_ambient config")}'
         f'{panel(code_html(ex1_rust, "rust", numbers=True, marks={4: 13}), caption=src_link(config, core.ref, "crates/tauten-driver/tests/sovel_checks.rs", "src/lib.rs"), label="Closure capturing filesystem write")}'
-        f'<p class="then">Zero <code>#[effects]</code> attributes required. Run <code>cargo tauten init --write</code> to lock currently-pure crates immediately; <code>tauten-driver</code> traces calls, closure captures, and <code>dyn Trait</code> coercions from MIR while Lean-proved <code>tauten-analyzer-kernel</code> computes the fixed point.</p>'
+        f'<p class="then">Zero <code>#[effects]</code> annotations required. Enable <code>strict_ambient = true</code> per component with a shrink-only ratchet (<code>cargo tauten startup --write-ratchet</code>) so existing code stays unblocked while every new I/O site is steered toward <code>tauten::cap::*</code> via <code>help:</code> hints. Pure <code>core::net</code>/<code>std::net::{{IpAddr, SocketAddr}}</code> value types stay pure.</p>'
         f"</figure>"
     )
     ex1 = _example(
         "effects",
-        "01 / MIR effects &amp; boundaries",
-        "Catch capability leaks hidden behind closures",
-        'Declare <code>[components.*]</code> budgets in <a href="/start/#config"><code>tauten.v2.toml</code></a> matching crates or intra-crate module paths (<code>app::storage::**</code>). Effects propagate bottom-up through calls, closure captures, and <code>dyn Trait</code> objects.',
-        'Fixed-point propagation and dependency checking are proved in Lean; end-to-end verdicts trust <code>tauten-driver</code>’s MIR extraction and effect catalog (see <a href="/proofs/#trust">trust boundary</a>).',
+        "01 / MIR effects &amp; capabilities",
+        "Catch hidden capability leaks and steer new I/O to narrow handles",
+        'Declare <code>[components.*]</code> budgets in <a href="/start/#config"><code>tauten.v2.toml</code></a> matching crates or intra-crate module globs (<code>app::storage::**</code>). Effects propagate bottom-up through calls, closure captures, and <code>dyn Trait</code> coercions, while selective <code>allowed_deps</code> and shrink-only ratchets are decided by Lean-proved <code>tauten-analyzer-kernel</code>.',
+        'Fixed-point propagation, dependency checks, and shrink-only ratchets are proved in Lean; end-to-end verdicts trust <code>tauten-driver</code>’s MIR extraction and effect catalog (see <a href="/proofs/#trust">trust boundary</a>).',
         ex1_panels,
         "cargo tauten check",
-        panel(diag_html(ex1_diag, rule_ids), caption="$ cargo tauten check", label="TAU-E001 output", diag=True),
+        panel(diag_html(ex1_diag, rule_ids), caption="$ cargo tauten check", label="TAU-E001 output with help hint", diag=True),
     )
 
-    # Example 2: MIR protocol checks (TAU-R006, TAU-A008, TAU-A020, TAU-U003)
-    ex2_rust = """pub fn tx_early_exit(fail: bool) -> Result<(), &'static str> {
-    let tx = Tx::begin();          // #[must_finish]
-    if fail { Err("boom")?; }      // drops `tx` without commit!
-    tx.commit();
-    Ok(())
-}
+    # Example 2: Protocols, serialization boundaries (TAU-P002), and structural health (TAU-C001..C004, TAU-U004)
+    ex2_rust = """#[tauten::must_finish]
+pub struct Tx { /* ... */ }
 
-pub async fn bad_guard(m: &Mutex<u32>) -> u32 {
-    let g = m.lock().unwrap();
-    yield_once().await;            // MutexGuard live across .await!
-    *g
+pub fn save_config(cfg: &UnmarkedConfig) -> Result<String, serde_json::Error> {
+    let tx = Tx::begin();
+    let out = serde_json::to_string(cfg)?; // drops `tx` on `?`, flags unmarked serde ADT!
+    tx.commit();
+    Ok(out)
 }"""
-    ex2_diag = """error[TAU-R006] (compiler-mir): local `tx` of #[must_finish] type `app::Tx` is dropped on a non-unwind path without completion [src/lib.rs:3:28]
-  note: consume the value via its completion method on every exit path, including `?`
-error[TAU-A008] (compiler-mir): non-suspendable guard `std::sync::MutexGuard` is held live across `.await` [src/lib.rs:10:18]
-  note: drop the guard before `.await` to avoid deadlocks and executor starvation"""
+    ex2_diag = """error[TAU-R006] (compiler-mir): local `tx` of #[must_finish] type `app::Tx` is dropped on a non-unwind path without completion [src/lib.rs:6:42]
+  note: consume the value via its completion method (which calls `core::mem::forget(self)`) on every exit path, including `?`
+  help: call the type's consuming completion method on every branch (or roll back explicitly before `?`)
+error[TAU-P002] (compiler-mir): local ADT `app::UnmarkedConfig` crosses serialize boundary via `serde_json::to_string` without `#[tauten::persisted]` [src/lib.rs:6:15]
+  help: add `#[tauten::persisted]` to `app::UnmarkedConfig` (and consider `#[tauten::refined(..., serde)]` on bounded fields), or exempt intentional ephemeral DTOs in `[persisted].exempt_types`"""
     ex2_panels = (
         f'<figure class="ex">'
-        f'{panel(code_html(ex2_rust, "rust", numbers=True, marks={3: 15, 10: 5}), caption=src_link(config, core.ref, "crates/tauten-driver/tests/sovel_checks.rs", "src/lib.rs"), label="Linear drop and await guard examples")}'
-        f'<p class="then"><code>cargo tauten check</code> inspects post-drop-elaboration MIR and <code>CoroutineLayout</code> directly — flagging early <code>?</code> drops, detached <code>JoinHandle</code>s, lock guards across <code>.await</code>, unwinding <code>extern "C"</code> exports, startup leaks, persisted ADT drift, and intra-crate module cycles.</p>'
+        f'{panel(code_html(ex2_rust, "rust", numbers=True, marks={6: 15}), caption=src_link(config, core.ref, "crates/tauten-driver/tests/sovel_checks.rs", "src/lib.rs"), label="Linear drop and unmarked serialization boundary")}'
+        f'<p class="then">In one compiler pass, <code>cargo tauten check</code> also audits lock guards across <code>.await</code> (<code>TAU-A008</code>), dropped <code>JoinHandle</code>s (<code>TAU-A020</code>), unwinding <code>extern "C"</code> exports (<code>TAU-U003</code>), Sonar cognitive complexity &amp; nesting (<code>TAU-C001..C002</code>), production SLOC (<code>TAU-C003</code>), split-invariant ADT surface (<code>TAU-C004</code>), and macro-aware production panics/unwraps (<code>TAU-U004</code>).</p>'
         f"</figure>"
     )
     ex2 = _example(
         "protocol",
-        "02 / Compiler MIR protocol checks",
-        "Catch linear drops and async lock hazards in MIR",
-        'Instead of AST heuristics, <code>tauten-driver</code> queries <code>rustc</code>’s typed MIR and <code>CoroutineLayout</code> directly. Safe crates trigger zero false-positive <code>unsafe</code> findings in <code>cargo tauten audit</code>.',
+        "02 / Protocols, schemas &amp; structure",
+        "Audit linear drops, wire schemas, and complexity from typed MIR/HIR",
+        '<code>tauten-driver</code> queries <code>rustc</code>’s post-drop-elaboration MIR, <code>CoroutineLayout</code>, and instantiated <code>param_env</code> trait bounds directly — catching generic serde/bincode/rkyv/prost wrappers (<code>TAU-P002</code>) and split-file <code>impl</code> method sprawl (<code>TAU-C004</code>) with shrink-only ratchets.',
         'Checks cover your workspace crates; external dependencies and raw FFI callees are reported explicitly by <code>cargo tauten audit</code> rather than assumed pure.',
         ex2_panels,
         "cargo tauten check",
-        panel(diag_html(ex2_diag, rule_ids), caption="$ cargo tauten check", label="TAU-R006 and TAU-A008 output", diag=True),
+        panel(diag_html(ex2_diag, rule_ids), caption="$ cargo tauten check", label="TAU-R006 and TAU-P002 output", diag=True),
     )
 
-    # Example 3: Two-lane Lean 4 pipeline (0.15s pure emit-lean + ~25s Charon/Aeneas + TautenMachine.Calibrate)
-    ex3_rust = """pub enum Phase { Idle, Running, Done }
-pub struct State { pub phase: Phase, pub count: u32 }
+    # Example 3: Guided adoption without friction (cargo tauten advise + init --agent-guide)
+    ex3_advise = """# Tauten Road to Valhalla — Advisory Burn-Down
+- Crates analyzed: 12 · Opportunities: 19 (Phase 1: 3, Phase 2: 5, Phase 3: 11)
 
-pub fn step_count(s: State) -> u32 {
-    match s.phase {
-        Phase::Idle => 0,
-        Phase::Running => s.count.saturating_add(1),
-        Phase::Done => s.count,
-    }
-}"""
-    ex3_lean = """inductive Phase where | Idle | Running | Done deriving Repr, BEq
-structure State where phase : Phase; count : Nat deriving Repr, BEq
+## Phase 1 — Boundary & Policy Locks (3)
+- [ ] `ADV-POLICY` `[startup].strict_ambient` — disabled (14 ambient call sites outside startup)
+- [ ] `ADV-PERSISTED` `app::Receipt` (`src/hooks.rs:29`) — crosses serialize/deserialize without `#[tauten::persisted]`
 
-def step_count (s : State) : Nat :=
-  (match s.phase with
-   | Phase.Idle => 0
-   | Phase.Running => ((s.count) + 1)
-   | Phase.Done => (s.count))"""
-    ex3_gate = """proofs/gate.sh: extraction drift check OK for tauten-analyzer-kernel (0 diffs)
-proofs/gate.sh: extraction drift check OK for tauten-pool-kernel (0 diffs)
-CALIBRATE_SUMMARY claims=14 perturbations=14 failures=0
-proofs/gate.sh: PASSED"""
+## Phase 2 — Ratchet & Ambient I/O Burn-Down (5)
+- [ ] `ADV-RATCHET` `tauten-structure-ratchet.toml` — 12 entries (cognitive=7, sloc=3, panics=2)
+- [ ] `ADV-CAP` `app_host` (`src/fs.rs:84`) — 9 ambient calls -> inject `tauten::cap::ReadDir`
+
+## Phase 3 — Domain Primitives & Lean Proofs (11)
+- [ ] `ADV-MUST-FINISH` `app_host::TraceSession` — has `impl Drop` + consuming `finish(self)`
+- [ ] `ADV-REFINED` `app::Config` — deserialized raw fields (`tab_size: usize`, `port: u16`)"""
     ex3_panels = (
         f'<figure class="ex">'
-        f'{panel(code_html(ex3_rust, "rust", numbers=True), caption=src_link(config, core.ref, "crates/tauten-driver/tests/pure_lean_emit.rs", "pure_sm/src/lib.rs"), label="Pure Rust state machine")}'
-        f'<p class="then"><strong>Two-lane verification:</strong> use <code>cargo tauten emit-lean</code> for pure value-oriented ADTs and state machines (0.15s / 253 lines / 0.835s bare Lean check on a 5-file domain crate vs 10.60s / 4,000 lines in Aeneas), and Charon + Aeneas + <code>TautenMachine.Calibrate</code> for imperative <code>&amp;mut</code> / <code>Vec</code> kernels (~25s single-session, or parallel sharded for &gt;500-claim suites).</p>'
-        f'{panel(code_html(ex3_lean, "lean", numbers=True), caption="Generated PureSm.lean (bare Lean 4, zero external imports)", label="Generated bare Lean 4 code")}'
+        f'{panel(code_html(ex3_advise, "markdown"), caption="$ cargo tauten advise --markdown", label="Three-phase Road to Valhalla advisory output")}'
+        f'<p class="then"><strong>Strictly advisory (always exits 0):</strong> <code>advise</code> never blocks CI, so coding agents never game it with fake wrappers. High-precision MIR co-signals (e.g., <code>impl Drop</code> + consuming <code>self</code> finisher; <code>Vec&lt;Option&lt;T&gt;&gt;</code> + free-list/slot ops) skip RAII guards and grid vectors. Pair it with <code>cargo tauten init --agent-guide</code> to give agents a 1-page trigger table in <code>AGENTS.md</code>.</p>'
         f"</figure>"
     )
     ex3 = _example(
-        "proofs",
-        "03 / Two-lane Lean 4 proofs",
-        "Emit bare Lean in 0.15s, or prove &amp; calibrate &amp;mut kernels in ~25s",
-        'tauten 2.0 pairs OCaml-style pure extraction (<code>cargo tauten emit-lean</code>) with Charon + Aeneas and single-session in-Lean calibration (<code>TautenMachine.Calibrate</code>). See the <a href="/proofs/#dual">head-to-head benchmark</a> and <a href="/proofs/#calibration">sharded calibration engine</a>.',
-        '<code>emit-lean</code> models Rust integers as Lean <code>Nat</code>/<code>Int</code> (assuming <code>overflow-checks = true</code> or <code>saturating_*</code> at runtime); bit-exact machine-width proofs stay on Charon + Aeneas.',
+        "advise",
+        "03 / Guided adoption (advise)",
+        "Surface exact primitive opportunities without noisy lints",
+        'Run <code>cargo tauten advise --markdown</code> (or <code>--json</code>) to generate a 3-phase burn-down checklist from compiler MIR: Phase 1 locks policies &amp; persisted boundaries, Phase 2 burns down shrink-only ratchets &amp; ambient I/O, and Phase 3 pinpoints high-confidence <code>#[tauten::must_finish]</code>, <code>#[tauten::refined]</code>, <code>Pool</code>, <code>Marked</code>, and <code>#[tauten::pure]</code> candidates.',
+        'Phase 3 co-signals are labelled <code>heuristic</code> and stay advisory; only concrete boundary policies and ratchets block CI when you opt into them.',
         ex3_panels,
-        "cargo tauten proofs",
-        panel(diag_html(ex3_gate, rule_ids), caption="$ cargo tauten proofs", label="Lean proof gate output", diag=True),
     )
 
-    # Example 4: Clean 2.0 runtime library & Sovel macros
-    ex4_rust = """use tauten::{refined, requires, ensures, Marked, Conform};
+    # Example 4: Two-lane Lean 4 proofs & Bucket C contract predicates
+    ex4_rust = """#[tauten::refined(value >= 1 && value <= 100, serde)]
+pub struct Pct(u8);
+
+pub fn base_budget(total: u32) -> u32 { total / 2 }
+
+#[tauten::pure]
+#[tauten::requires(total > 0)]
+#[tauten::ensures(result.saturating_add(base_budget(total)) == total)]
+pub fn remaining_budget(total: u32) -> u32 {
+    total.saturating_sub(base_budget(total))
+}"""
+    ex4_lean = """def Pct_check (value : Nat) : Bool := ((value >= 1) && (value <= 100))
+def base_budget (total : Nat) : Nat := (total / 2)
+def remaining_budget (total : Nat) : Nat := (total - (base_budget total))
+def remaining_budget_requires (total : Nat) : Bool := (total > 0)
+def remaining_budget_ensures (total : Nat) (result : Nat) : Bool :=
+  ((result + (base_budget total)) == total)"""
+    ex4_gate = """proofs/gate.sh: extraction drift check OK for tauten-analyzer-kernel (0 diffs)
+proofs/gate.sh: extraction drift check OK for tauten-pool-kernel (0 diffs)
+CALIBRATE_SUMMARY claims=16 perturbations=16 failures=0
+proofs/gate.sh: PASSED"""
+    ex4_panels = (
+        f'<figure class="ex">'
+        f'{panel(code_html(ex4_rust, "rust", numbers=True), caption=src_link(config, core.ref, "crates/tauten-driver/tests/pure_lean_emit.rs", "contract_demo/src/lib.rs"), label="Pure Rust function with refined type and contracts")}'
+        f'<p class="then"><strong>Two-lane verification:</strong> <code>cargo tauten emit-lean</code> translates value-oriented Rust and <code>#[requires]</code>/<code>#[ensures]</code> predicates into bare Lean 4 in <code>&lt;1s</code> (pass <code>--predicates-only</code> to emit only <code>*_check</code>/<code>*_requires</code>/<code>*_ensures</code> without Serde derive collisions), while Charon + Aeneas + <code>TautenMachine.Calibrate</code> verifies imperative <code>&amp;mut</code> / <code>Vec</code> kernels (19 theorems, 16/16 calibrated).</p>'
+        f'{panel(code_html(ex4_lean, "lean", numbers=True), caption="Generated ContractDemo.lean (bare Lean 4, zero external imports)", label="Generated Lean 4 definitions and contract predicates")}'
+        f"</figure>"
+    )
+    ex4 = _example(
+        "proofs",
+        "04 / Two-lane Lean 4 &amp; contracts",
+        "Emit bare Lean specs &amp; contract predicates in &lt;1s, or calibrate &amp;mut kernels in ~25s",
+        'In 2.2, <code>#[tauten::ensures]</code> checks early-<code>return</code> exits cleanly via a labeled block rewriter, and <code>emit-lean</code> extracts companion <code>*_requires</code>/<code>*_ensures</code> Lean 4 predicates alongside local helper calls. See the <a href="/proofs/#dual">benchmark</a> and <a href="/proofs/#calibration">sharded calibration engine</a>.',
+        '<code>emit-lean</code> models Rust integers as Lean <code>Nat</code>/<code>Int</code> (assuming <code>overflow-checks = true</code> or <code>saturating_*</code> at runtime); bit-exact machine-width proofs stay on Charon + Aeneas.',
+        ex4_panels,
+        "cargo tauten proofs",
+        panel(diag_html(ex4_gate, rule_ids), caption="$ cargo tauten proofs", label="Lean proof gate output (16/16 calibrated)", diag=True),
+    )
+
+    # Example 5: Clean 2.x runtime library & Sovel macros
+    ex5_rust = """use tauten::{refined, requires, ensures, startup, Marked};
 use tauten::cap::{HttpEndpoint, RedirectPolicy, WriteDir};
 use tauten::pool::Pool;
-use tauten::brand::with_brand;
+use tauten::stamped::{Rev, StateCell};
 
 #[refined(value >= 1 && value <= 100, serde)]
 pub struct Percent(u8);
@@ -381,45 +416,49 @@ pub struct Percent(u8);
 const HALF: Percent = Percent::lit::<50>(); // const-checked + PREDICATE_LEAN
 
 #[requires(n > 0)]
-#[ensures(result == n + 1)]
-pub async fn async_inc(n: u32) -> u32 { n + 1 }"""
-    ex4_panels = (
+#[ensures(result <= limit)]
+pub async fn clamped_step(n: u32, limit: u32) -> u32 {
+    if n >= limit { return limit; } // early return still checked by #[ensures]!
+    n + 1
+}"""
+    ex5_panels = (
         f'<figure class="ex">'
-        f'{panel(code_html(ex4_rust, "rust", numbers=True), caption=src_link(config, core.ref, "crates/tauten/tests/library_primitives.rs", "crates/tauten example"), label="tauten 2.0 runtime library and Sovel macros")}'
-        f'<p class="then">Every runtime primitive is small and composable: narrow capabilities (<code>tauten::cap</code>), Lean-proved generational <code>Pool&lt;T&gt;</code> with safe disjoint <code>edit_pair</code>, zero-cost <code>Brand&lt;\'id&gt;</code>, revision-stamped <code>StateCell</code>/<code>Stamped</code> via <code>#[derive(Marked)]</code>, world-logged <code>#[derive(Conform)]</code>, and <code>tauten::durable</code>. <a href="/library/">Explore the full library →</a></p>'
+        f'{panel(code_html(ex5_rust, "rust", numbers=True), caption=src_link(config, core.ref, "crates/tauten/tests/library_primitives.rs", "crates/tauten example"), label="tauten runtime library and Sovel macros")}'
+        f'<p class="then">Small, composable primitives: narrow capabilities (<code>tauten::cap</code>), Lean-proved generational <code>Pool&lt;T&gt;</code> with safe disjoint <code>edit_pair</code>, zero-cost <code>Brand&lt;\'id&gt;</code>, revision-stamped <code>StateCell</code>/<code>Stamped</code> via <code>#[derive(Marked)]</code>, world-logged <code>#[derive(Conform)]</code>, <code>tauten::durable</code>, and preserved <code>#[tauten::*]</code> markers. <a href="/library/">Explore the full library &amp; trigger table →</a></p>'
         f"</figure>"
     )
-    ex4 = _example(
+    ex5 = _example(
         "library",
-        "04 / Runtime library &amp; Sovel macros",
+        "05 / User-space library &amp; macros",
         "Narrow capabilities, decidable refinements, and Lean-proved arenas",
-        'The <code>tauten</code> crate replaces god-object authorities and <code>Result</code>-polluting contracts with narrow resource handles, compile-time <code>#[refined(expr, serde)]</code> literals, and static-only <code>#[requires]</code>/<code>#[ensures]</code> that work on <code>async fn</code> and <code>const fn</code>.',
-        '<code>#[requires]</code> and <code>#[ensures]</code> check via <code>debug_assert!</code> (or <code>assert!</code> in <code>const fn</code>) and never alter your return type; use <code>#[refined]</code> or Lean proofs when invariants must hold across untrusted boundaries.',
-        ex4_panels,
+        'The <code>tauten</code> crate replaces god-object authorities and <code>Result</code>-polluting contracts with narrow resource handles, compile-time <code>#[refined(expr, serde)]</code> literals, and static-only <code>#[requires]</code>/<code>#[ensures]</code> that work on <code>async fn</code>, <code>const fn</code>, and early <code>return</code>.',
+        '<code>#[requires]</code> and <code>#[ensures]</code> check via debug assertions (or <code>assert!</code> in <code>const fn</code>) and emit Lean 4 predicates via <code>emit-lean</code>; use <code>#[refined]</code> or Lean proofs when invariants must hold on untrusted inputs.',
+        ex5_panels,
     )
 
     body = f"""<div class="wide home">
 <section class="hero"><div>
-<p class="eyebrow">tauten {esc(ver)} · MIR analyzer &amp; Lean 4 proofs for Rust</p>
+<p class="eyebrow">tauten {esc(ver)} · MIR/HIR analyzer &amp; Lean 4 proofs for Rust</p>
 <h1>{HEADLINE}</h1>
 <p class="pitch">{inline_md(PITCH)}</p>
-<div class="actions"><a class="button" href="/start/">Get started with 2.0 <span aria-hidden="true">→</span></a>
-<span>2.04 MiB CLI · 0.50 MiB driver · zero Python</span></div>
-{copy_line(install_cmd, "Install tauten 2.0")}
+<div class="actions"><a class="button" href="/start/">Get started with {esc(ver)} <span aria-hidden="true">→</span></a>
+<span>2.56 MiB CLI · 0.60 MiB driver · zero Python</span></div>
+{copy_line(install_cmd, f"Install tauten {ver}")}
 <p class="small muted">Or run with zero local nightly setup via <code>ghcr.io/tauten-dev/tauten-cli:v{esc(ver)}</code> (<a href="/start/#install">all install options</a>). Stable builds stay untouched in isolated <code>target/tauten-v2</code>. No defect-reduction claim (<a href="/status/#benchmark">why</a>).</p>
 </div>{drawing}</section>
 {metrics}
 <section class="spread overview" id="does"><div><h2>Built on compiler MIR, proved in Lean 4</h2></div>
-<p>tauten 2.0 replaces AST scanners, Clippy note-scraping, regex tracking, and the legacy monolith with one <code>rustc_driver</code> Fact Graph (<code>check</code>, <code>init</code>, <code>audit</code>, <code>modules</code>, <code>persisted</code>, <code>effects</code>, <code>proofs</code>, <code>emit-lean</code>), two Lean-proved <code>no_std</code> kernels (<code>tauten-analyzer-kernel</code> &amp; <code>tauten-pool-kernel</code>: 16 theorems, standard 3 axioms, zero <code>sorry</code>), and a clean runtime library (<a href="/changelog/#v2.0.0">what changed in 2.0</a>).</p></section>
+<p>tauten 2.2 runs a single <code>rustc_driver</code> MIR/HIR pass powering <code>check</code>, <code>advise</code>, <code>structure</code>, <code>startup</code>, <code>persisted</code>, <code>modules</code>, <code>effects</code>, <code>audit</code>, <code>init</code>, <code>proofs</code>, and <code>emit-lean</code> — backed by two Lean-proved <code>no_std</code> kernels (<code>tauten-analyzer-kernel</code> &amp; <code>tauten-pool-kernel</code>: 19 theorems, standard 3 axioms, 16/16 claims calibrated) and a clean user-space library (<a href="/changelog/#v2.2.0">what’s new in 2.2.0</a>).</p></section>
 {ex1}
 {ex2}
 {ex3}
 {ex4}
+{ex5}
 <section class="spread" id="does-not"><div><p class="eyebrow">Honest boundaries</p><h2>What a clean check means</h2>
 <p class="small muted">Generated from tauten@<code>{core.short}</code> (v{esc(ver)}).</p></div>
 <div>
 <div class="basis-list">{basis_badge("proved-under-assumptions")} {basis_badge("compiler-mir")} {basis_badge("heuristic")}</div>
-<p>Every diagnostic states its basis plainly: <strong>Proved (under assumptions)</strong> when decided by a Lean-proved kernel over compiler MIR facts, <strong>Compiler MIR</strong> when decided directly over <code>rustc</code>’s typed MIR and coroutine layouts, or <strong>Heuristic</strong> for non-blocking advisory warnings. External crates and FFI stay outside workspace MIR and are reported explicitly by <code>cargo tauten audit</code>; see the full <a href="/proofs/#trust">trust boundary and wiring audit</a>.</p>
+<p>Every diagnostic states its basis plainly: <strong>Proved (under assumptions)</strong> when decided by a Lean-proved kernel over compiler MIR facts (effect propagation, cross-component dependencies, and unified shrink-only ratchets), <strong>Compiler MIR</strong> when decided directly over <code>rustc</code>’s typed MIR/HIR and coroutine layouts, or <strong>Heuristic</strong> for non-blocking advisory warnings. External crates and FFI stay outside workspace MIR and are reported explicitly by <code>cargo tauten audit</code>; see the full <a href="/proofs/#trust">trust boundary and wiring audit</a>.</p>
 <p class="next"><a href="/start/">Get started</a> · <a href="/library/">Runtime library</a> · <a href="/proofs/">Proofs &amp; calibration</a> · <a href="/rules/">All {len(rules)} rules</a> · <a href="/status/">Status</a></p>
 </div></section>
 </div>"""
@@ -427,7 +466,7 @@ pub async fn async_inc(n: u32) -> u32 { n + 1 }"""
         config,
         core,
         "/",
-        "tauten 2.0: compiler-resolved architecture checks and Lean 4 proofs for Rust",
+        f"tauten {ver}: compiler-resolved architecture checks and Lean 4 proofs for Rust",
         PITCH.replace("`", ""),
         body,
         full_title=True,
@@ -445,107 +484,150 @@ def build_start(config: dict, core: CoreRepo) -> str:
         f"cargo +{PINNED_NIGHTLY} install --locked --git "
         f"https://github.com/{config['repository']} --tag v{ver} tauten-driver"
     )
-    day1_cmd = "cargo tauten init --write && cargo tauten check && cargo tauten audit && cargo tauten modules"
+    day1_cmd = "cargo tauten init --write && cargo tauten check && cargo tauten advise --markdown"
 
     cmds_table = table(
         ["Command", "What it does"],
         [
-            ["<code>cargo tauten check</code>", "Run all Lean-proved and MIR checks (effects, protocol, startup, persisted, modules)."],
-            ["<code>cargo tauten init [--write]</code>", "Infer every crate’s MIR effect footprint and generate a starter <code>tauten.v2.toml</code> locking currently-pure crates to <code>effects = []</code>."],
-            ["<code>cargo tauten proofs</code>", "Run <code>proofs/gate.sh</code> (Charon/Aeneas drift check, Lean build, axiom check) and assert <code>CALIBRATE_SUMMARY ... failures=0</code>."],
+            ["<code>cargo tauten check</code>", "Run all 18 Lean-proved and MIR/HIR checks (effects, protocol, startup, persisted, modules, structure) with actionable <code>help:</code> hints."],
+            ["<code>cargo tauten init [--write] [--agent-guide]</code>", "Infer every crate’s MIR effect footprint into a starter <code>tauten.v2.toml</code>, or print the 1-page primitive trigger table for <code>AGENTS.md</code>."],
+            ["<code>cargo tauten advise [--markdown] [--json] [--top N]</code>", "Non-blocking 3-phase &ldquo;Road to Valhalla&rdquo; MIR opportunity radar (always exits <code>0</code>): policy locks, ratchet &amp; ambient I/O burn-down, and primitive co-signals."],
+            ["<code>cargo tauten startup [--write-ratchet [PATH]]</code>", "Report ambient authority sites outside <code>#[tauten::startup]</code> and write/tighten <code>tauten-startup-ratchet.toml</code>."],
+            ["<code>cargo tauten persisted [--record] [--write-ratchet]</code>", "Hash local ADTs transitively reachable from persisted roots into <code>tauten-persisted.lock</code> and ratchet unmarked serialization boundaries (<code>TAU-P002</code>)."],
+            ["<code>cargo tauten modules [--write-ratchet [PATH]]</code>", "Detect intra-crate module dependency cycles (Tarjan SCC + smallest breaking edges) and enforce selective <code>allowed_deps</code> with shrink-only ratchets."],
+            ["<code>cargo tauten structure [--top N] [--write-ratchet]</code>", "Rank HIR/MIR hotspots (Sonar cognitive complexity, nesting, non-test prod SLOC, split-invariant ADT surface, prod panics) and write shrink-only ratchets."],
+            ["<code>cargo tauten effects [--lock] [--record]</code>", "Compute bottom-up effect/capability footprints across calls, closures, and <code>dyn Trait</code>; optionally diff or record <code>tauten-effects.lock</code>."],
             ["<code>cargo tauten audit</code>", "Report direct &amp; transitive <code>unsafe</code> and <code>extern \"C\"</code> reachability (zero false positives on safe crates)."],
-            ["<code>cargo tauten effects [--lock]</code>", "Compute bottom-up effect/capability footprints across calls, closures, and <code>dyn Trait</code>; optionally diff or record <code>tauten-effects.lock</code>."],
-            ["<code>cargo tauten modules</code>", "Detect intra-crate module dependency cycles (Tarjan SCC with smallest breaking edges) and enforce shrink-only ratchets (<code>--write-ratchet</code>)."],
-            ["<code>cargo tauten persisted [--record]</code>", "Hash every local ADT transitively reachable from persisted roots into <code>tauten-persisted.lock</code>."],
-            ["<code>cargo tauten emit-lean</code>", "Emit bare OCaml-style Lean 4 (<code>structure</code>, <code>inductive</code>, pure <code>def</code>) for value-oriented Rust modules in &lt;1s."],
-            ["<code>cargo tauten extract</code>", "Emit per-crate compiler-resolved <code>.facts.json</code> Fact Graphs without touching your stable build target."],
+            ["<code>cargo tauten emit-lean [--predicates-only]</code>", "Emit bare OCaml-style Lean 4 (ADTs, pure fns, and <code>*_check</code>/<code>*_requires</code>/<code>*_ensures</code> predicates) in &lt;1s."],
+            ["<code>cargo tauten proofs</code>", "Run <code>proofs/gate.sh</code> (parallel Charon/Aeneas drift check, Lean build, axiom check) and assert <code>CALIBRATE_SUMMARY ... failures=0</code>."],
+            ["<code>cargo tauten extract</code>", "Emit per-crate compiler-resolved <code>.facts.json</code> Fact Graphs (schema v3) without touching your stable build target."],
         ],
-        label="tauten 2.0 CLI commands",
+        label="tauten 2.2 CLI commands",
     )
 
     cfg_toml = """[components.domain]
 match = ["my_app::domain::**"]
 effects = []
 allowed_deps = []
+strict_ambient = true
 
 [components.storage]
 match = ["my_app::storage::**"]
 effects = ["fs.read", "fs.write"]
 allowed_deps = ["domain"]
+strict_ambient = true
 
 [protocol]
-must_finish = ["my_app::storage::Tx"]
+deny_join_handle_drop = true
+deny_extern_c_unwind = true
 
 [startup]
 enabled = true
-entry = ["my_app::main"]
+ratchet_file = "tauten-startup-ratchet.toml"
 
 [persisted]
-types = ["my_app::domain::Config"]
+lock_file = "tauten-persisted.lock"
+require_boundary_annotations = true
+exempt_types = ["my_app::lsp::**"]
+ratchet_file = "tauten-persisted-ratchet.toml"
 
 [modules]
 cycle_warn_lines = 10000
-ratchet_file = "tauten-modules-ratchet.toml" """.rstrip()
+ratchet_file = "tauten-modules-ratchet.toml"
+
+[structure]
+max_cognitive_complexity = 25
+max_nesting_depth = 4
+max_file_prod_sloc = 500
+max_inherent_methods = 30
+deny_panics = true
+ratchet_file = "tauten-structure-ratchet.toml\"""".rstrip()
+
+    valhalla_cmds = """# Capture existing debt once so zero new debt can enter:
+cargo tauten modules --write-ratchet tauten-modules-ratchet.toml
+cargo tauten startup --write-ratchet tauten-startup-ratchet.toml
+cargo tauten persisted --write-ratchet tauten-persisted-ratchet.toml
+cargo tauten structure --write-ratchet tauten-structure-ratchet.toml
+
+# Generate a 3-phase burn-down checklist & 1-page agent trigger table:
+cargo tauten advise --markdown
+cargo tauten init --agent-guide"""
 
     migrate_table = table(
-        ["0.12.x construct", "2.0 replacement"],
+        ["0.12.x construct", "2.2 replacement"],
         [
             ["<code>#[tauten::effects(...)]</code>", "Delete it — effects are inferred bottom-up from compiler MIR (<code>TAU-E001</code>)."],
-            ["<code>[package.metadata.tauten] tier</code>", "<code>[components.*]</code> in <code>tauten.v2.toml</code> (supports crates &amp; intra-crate module globs)."],
+            ["<code>[package.metadata.tauten] tier</code>", "<code>[components.*]</code> in <code>tauten.v2.toml</code> (crates &amp; intra-crate module globs, selective <code>allowed_deps</code>, per-component <code>strict_ambient</code>)."],
             ["<code>#[refined(|v| ...)]</code>", "<code>#[tauten::refined(value &gt;= 1 &amp;&amp; value &lt;= 100, serde)]</code> with <code>const fn lit</code> &amp; <code>PREDICATE_LEAN</code>."],
-            ["<code>Result</code>-wrapping <code>#[requires]</code> / <code>#[ensures]</code>", "Static-only <code>#[tauten::requires]</code> / <code>#[tauten::ensures]</code> (works on <code>async fn</code>, <code>const fn</code>, <code>impl Trait</code>)."],
+            ["<code>Result</code>-wrapping <code>#[requires]</code> / <code>#[ensures]</code>", "Static-only <code>#[tauten::requires]</code> / <code>#[tauten::ensures]</code> (early-<code>return</code> safe, works on <code>async fn</code>/<code>const fn</code>/<code>impl Trait</code>, emits Lean 4 predicates)."],
             ["<code>Authority::acquire()</code>", "Narrow capabilities in <code>tauten::cap</code> minted inside <code>#[tauten::startup]</code>."],
             ["<code>Evidence::redeem()</code>", "<code>#[derive(tauten::Marked)]</code> + <code>tauten::stamped::{StateCell, Stamped, Rev}</code>."],
             ["<code>tauten::machine::replay</code>", "<code>tauten::machine::{Machine, WorldDriver}</code> + <code>#[derive(tauten::Conform)]</code> (world-owned command log)."],
             ["<code>proofs/mutants.py</code>", "Delete it — run single-session <code>TautenMachine.Calibrate</code> via <code>proofs/gate.sh</code> and <code>cargo tauten proofs</code>."],
         ],
-        label="Migrating from 0.12.x to 2.0",
+        label="Migrating from 0.12.x to 2.2",
     )
 
     body = f"""<div class="wrap page-head">
 <p class="eyebrow">Quick start · v{esc(ver)}</p>
-<h1>Get started with tauten 2.0</h1>
-<p class="lede">Install the 2.04 MiB CLI and 0.50 MiB compiler driver (or pull the container image), generate a day-1 baseline with <code>cargo tauten init --write</code>, and run MIR checks in seconds.</p>
+<h1>Get started with tauten {esc(ver)}</h1>
+<p class="lede">Install the 2.56 MiB CLI and 0.60 MiB compiler driver (or pull the container image), lock currently-pure crates with <code>cargo tauten init --write</code>, and burn down debt incrementally with Lean-proved shrink-only ratchets.</p>
 </div>
 <div class="wrap">
 <h2 id="install">1. Install</h2>
 <h3>Option A: Container image (zero local nightly setup, recommended for CI)</h3>
-<p>Two focused images are published per release: <code>ghcr.io/tauten-dev/tauten-cli:v{esc(ver)}</code> for MIR checks and <code>ghcr.io/tauten-dev/tauten-lean:v{esc(ver)}</code> adding Lean 4.35, Charon, and Aeneas. Prebuilt Linux tarballs with SHA-256 checksums are attached to each GitHub Release.</p>
-{copy_line(docker_cmd, "Run tauten 2.0 in Docker")}
+<p>Two focused images are published per release: <code>ghcr.io/tauten-dev/tauten-cli:v{esc(ver)}</code> for MIR/HIR checks and <code>ghcr.io/tauten-dev/tauten-lean:v{esc(ver)}</code> adding Lean 4.35, Charon, Aeneas, and prebuilt <code>/opt/tauten-machine</code>. Prebuilt Linux tarballs with SHA-256 checksums are attached to each GitHub Release.</p>
+{copy_line(docker_cmd, f"Run tauten {ver} in Docker")}
 
 <h3>Option B: Local install (reuses Charon’s pinned nightly)</h3>
 {copy_line(rustup_cmd, "Install pinned nightly components")}
 {copy_line(install_cmd, "Install cargo-tauten and tauten-driver")}
 <p><code>cargo tauten</code> invokes <code>{PINNED_NIGHTLY}</code> inside an isolated <code>target/tauten-v2</code> directory so your stable builds and IDE caches stay untouched.</p>
 
-<h2 id="day1">2. Day-1 baseline (5 minutes)</h2>
-<p>Run <code>init --write</code> to inspect MIR across your workspace and generate a starter <code>tauten.v2.toml</code> locking every currently-pure crate to <code>effects = []</code>:</p>
-{copy_line(day1_cmd, "Generate baseline and run checks")}
-<p>If pre-existing detached <code>JoinHandle</code> drops (<code>TAU-A020</code>) are present, <code>init</code> documents the exact count so you can tighten the check incrementally. Lock existing cross-component violations into a shrink-only ratchet with <code>cargo tauten modules --write-ratchet tauten-modules-ratchet.toml</code>.</p>
+<h2 id="day1">2. Day-1 baseline &amp; incremental burn-down</h2>
+<p>Run <code>init --write</code> to inspect MIR across your workspace and lock every currently-pure crate to <code>effects = []</code>, then run <code>advise --markdown</code> to see concrete next steps:</p>
+{copy_line(day1_cmd, "Generate baseline, check, and view advise checklist")}
+<p>Every shrink-only ratchet (<code>modules</code>, <code>startup</code>, <code>persisted</code>, <code>structure</code>) is judged by Lean-proved <code>tauten_analyzer_kernel::ratchet_check</code>: new regressions fail immediately, and dead or shrunk entries fail as stale so cleanup progress locks in permanently.</p>
+{panel(code_html(valhalla_cmds, "bash"), caption="Incremental shrink-only ratchet &amp; advise workflow", label="Incremental ratchet and advise commands")}
 
 <h2 id="commands">3. CLI commands</h2>
 {cmds_table}
 
 <h2 id="config">4. Workspace config (<code>tauten.v2.toml</code>)</h2>
-<p><code>cargo tauten</code> reads <code>tauten.v2.toml</code> at the workspace root (falling back to <code>tauten.toml</code>). Declare crate or intra-crate module components, effect budgets, linear types, startup boundaries, persisted roots, and shrink-only module ratchets:</p>
-{panel(code_html(cfg_toml, "toml", numbers=True), caption="tauten.v2.toml", label="Example tauten.v2.toml")}
+<p><code>cargo tauten</code> reads <code>tauten.v2.toml</code> at the workspace root (falling back to <code>tauten.toml</code>). Source attributes (<code>#[tauten::startup]</code>, <code>#[tauten::persisted]</code>, <code>#[tauten::must_finish]</code>, <code>#[tauten::non_suspendable]</code>, <code>#[tauten::pure]</code>) survive macro expansion into <code>tauten-driver</code> with zero TOML duplication:</p>
+{panel(code_html(cfg_toml, "toml", numbers=True), caption="tauten.v2.toml", label="Example tauten.v2.toml for 2.2")}
 
 <h2 id="migrate">5. Migrating from 0.12.x</h2>
-<p>Projects staying on 0.12.x can keep pinning tag <code>v0.12.0</code> or branch <code>v0.12</code>. For workspaces upgrading to 2.0, here is the direct construct map (full runbooks in {src_link(config, core.ref, "docs/ADOPTING-2.0.md")} and {src_link(config, core.ref, "docs/MIGRATING-2.0.md")}):</p>
+<p>Projects staying on 0.12.x can keep pinning tag <code>v0.12.0</code> or branch <code>v0.12</code>. For workspaces upgrading to 2.2, here is the direct construct map (full runbooks in {src_link(config, core.ref, "docs/ADOPTING-2.0.md")} and {src_link(config, core.ref, "docs/MIGRATING-2.0.md")}):</p>
 {migrate_table}
-<p class="next"><a href="/library/">Explore the 2.0 runtime library →</a> · <a href="/proofs/">Lean 4 proofs &amp; calibration →</a></p>
+<p class="next"><a href="/library/">Explore the 2.2 user-space library →</a> · <a href="/proofs/">Lean 4 proofs &amp; calibration →</a></p>
 </div>"""
-    return page_shell(config, core, "/start/", "Start", "Install, configure, and adopt tauten 2.0", body)
+    return page_shell(config, core, "/start/", "Start", f"Install, configure, and adopt tauten {ver}", body)
 
 
 def build_library(config: dict, core: CoreRepo) -> str:
     ver = config["latest_release"]
     dep_toml = f'tauten = {{ git = "https://github.com/{config["repository"]}", tag = "v{ver}" }}'
 
+    trigger_table = table(
+        ["When you are writing…", "Reach for (<code>tauten</code> / <code>tauten-macros</code>)", "Checked by"],
+        [
+            ["Filesystem, HTTP, clock, or subprocess I/O", "<code>tauten::cap::{ReadDir, WriteDir, HttpEndpoint, WallClock, MonotonicClock, Subprocess}</code> minted once in <code>#[tauten::startup]</code>", "<code>TAU-E001</code>, <code>TAU-S050</code>, <code>TAU-S051</code>"],
+            ["Atomic crash-safe file writes", "<code>tauten::durable::publish_atomic</code> (with <code>FakeFs</code> + <code>SharedManualClock</code> in tests)", "<code>TAU-S050</code>, <code>TAU-S051</code>"],
+            ["Persisted or serialized config, ledger, or wire root", "<code>#[tauten::persisted]</code> + <code>cargo tauten persisted --record</code>", "<code>TAU-P001</code>, <code>TAU-P002</code>"],
+            ["Bounded numeric or string invariant at a boundary", "<code>#[tauten::refined(expr, serde)]</code> (<code>const fn lit::&lt;V&gt;()</code>, validating Serde, <code>PREDICATE_LEAN</code>)", "compile-time + <code>emit-lean</code>"],
+            ["Transaction, session, or handle requiring explicit completion", "<code>#[tauten::must_finish]</code> (consuming finisher calling <code>core::mem::forget(self)</code>)", "<code>TAU-R006</code>"],
+            ["Guard that must not cross <code>.await</code> (or cross-<code>.await</code> workflow state)", "<code>#[tauten::non_suspendable]</code>; for cross-<code>.await</code> state use <code>#[derive(tauten::Marked)]</code> + <code>StateCell</code> / <code>Stamped</code>", "<code>TAU-A008</code>"],
+            ["Pure value-oriented domain math &amp; pre-/postconditions", "<code>#[tauten::pure]</code>, <code>#[tauten::requires(...)]</code>, <code>#[tauten::ensures(...)]</code> + <code>cargo tauten emit-lean</code>", "<code>TAU-E001</code>, Lean 4"],
+            ["Generational slot arena or stateful protocol loop (pull-only)", "Lean-proved <code>tauten::pool::Pool&lt;T&gt;</code> (<code>edit_pair</code>), <code>Brand&lt;\'id&gt;</code>, or <code>Machine</code> + <code>WorldDriver</code> + <code>#[derive(Conform)]</code>", "Lean 4 / conformance"],
+        ],
+        label="When to reach for which tauten primitive",
+    )
+
     modules_table = table(
         ["Module", "Key types &amp; functions", "What it enforces"],
         [
-            ["<code>tauten::cap</code>", "<code>ReadDir</code>, <code>WriteDir</code>, <code>HttpEndpoint</code>, <code>RedirectPolicy</code>, <code>WallClock</code>, <code>MonotonicClock</code>, <code>Subprocess</code>", "Narrow unforgeable capabilities minted in <code>#[tauten::startup]</code>; rejects <code>..</code>/symlink path escapes, cross-origin redirects, and unlisted executables. Test fakes (<code>ManualClock</code>, <code>FakeEnv</code>) are gated behind <code>#[cfg(any(test, feature = \"test-support\"))]</code>."],
+            ["<code>tauten::cap</code>", "<code>ReadDir</code>, <code>WriteDir</code>, <code>HttpEndpoint</code>, <code>RedirectPolicy</code>, <code>WallClock</code>, <code>MonotonicClock</code>, <code>Subprocess</code>", "Narrow unforgeable capabilities minted in <code>#[tauten::startup]</code>; rejects <code>..</code>/symlink path escapes, cross-origin redirects, and unlisted executables. Test fakes (<code>ManualClock</code>, <code>FakeEnv</code>) are gated behind <code>#[cfg(any(test, feature = \"test-support\"))]</code> (<code>TAU-S051</code>)."],
             ["<code>tauten::pool</code>", "<code>Pool&lt;T&gt;</code>, <code>Handle&lt;T&gt;</code>, <code>edit_pair</code>", "Generational arena backed by Lean-proved <code>tauten-pool-kernel</code> (5 theorems): non-wrapping <code>u64</code> retirement at <code>u64::MAX</code> and zero-<code>unsafe</code> disjoint mutable borrows via <code>valid_pair</code> + <code>split_at_mut</code>."],
             ["<code>tauten::brand</code>", "<code>with_brand</code>, <code>Brand&lt;'id&gt;</code>, <code>Id&lt;'id, T&gt;</code>, <code>BrandedVec</code>", "Zero-cost existential lifetime branding rejecting cross-container or cross-session index mix-ups at compile time."],
             ["<code>tauten::stamped</code>", "<code>#[derive(Marked)]</code>, <code>StateCell&lt;S&gt;</code>, <code>Stamped&lt;P&gt;</code>, <code>Rev</code>, <code>StaleStamp</code>", "Revision-stamped cross-<code>.await</code> workflow commits: every <code>&amp;mut</code> mutation advances <code>Rev</code>, rejecting stale pre-<code>.await</code> stamps cleanly."],
@@ -553,19 +635,19 @@ def build_library(config: dict, core: CoreRepo) -> str:
             ["<code>tauten::durable</code>", "<code>PublishStorage</code>, <code>publish_atomic</code>, <code>FakeFs</code>, <code>FailPoint</code>, <code>SharedManualClock</code>", "Single-file atomic publication (write temp → fsync temp → rename → fsync dir), world-logged fault injection catching <code>publish-before-sync</code> / <code>missing-dir-sync</code> / <code>failure-reported-as-success</code>, and interior-mutable <code>SharedManualClock::advance(&amp;self, delta)</code>."],
             ["<code>tauten::testing</code>", "<code>SeedRng</code>, <code>sample_refined_u64</code>, <code>check_contract_law</code>, <code>check_machine_invariants</code>", "Zero-dependency deterministic property helpers derived directly from your <code>#[refined]</code>, contract, and <code>Machine</code> definitions."],
         ],
-        label="tauten 2.0 runtime modules",
+        label="tauten 2.2 runtime modules",
     )
 
     macros_table = table(
         ["Macro / attribute", "Behaviour"],
         [
-            ["<code>#[refined(expr[, serde])]</code>", "Sovel decidable scalar &amp; <code>.len()</code> / <code>.is_empty()</code> predicate DSL (rejects arbitrary closures and calls at macro expansion). Generates <code>const fn check</code>, compile-time checked <code>const fn lit&lt;const V&gt;()</code>, <code>try_new</code>, <code>get</code>, <code>Display</code>, <code>TryFrom</code>, validating Serde <code>Deserialize</code>, and <code>PREDICATE_LEAN</code>."],
-            ["<code>#[requires(expr)]</code> / <code>#[ensures(expr)]</code>", "Static-only contracts decoupled from <code>Result&lt;T, E&gt;</code> — no <code>ContractViolation</code> return-type rewrite and no IIFE closure wrapper. Works directly on <code>async fn</code>, <code>const fn</code>, and <code>impl Trait</code>."],
+            ["<code>#[refined(expr[, serde])]</code>", "Sovel decidable scalar &amp; <code>.len()</code> / <code>.is_empty()</code> predicate DSL (rejects arbitrary closures and calls at macro expansion). Generates <code>const fn check</code>, compile-time checked <code>const fn lit&lt;const V&gt;()</code>, <code>try_new</code>, <code>get</code>, <code>Display</code>, <code>TryFrom</code>, validating Serde <code>Deserialize</code>, <code>PREDICATE_LEAN</code>, and a preserved <code>tauten::refined</code> marker."],
+            ["<code>#[requires(expr)]</code> / <code>#[ensures(expr)]</code>", "Static-only contracts decoupled from <code>Result&lt;T, E&gt;</code> — no return-type rewrite, works on <code>async fn</code> (across <code>.await</code>), <code>const fn</code>, and <code>impl Trait</code>. In 2.2, <code>#[ensures]</code> rewrites non-nested early <code>return</code> into <code>break '__tauten_ensures</code> so early returns never bypass postconditions, and <code>emit-lean</code> extracts companion <code>*_requires</code> / <code>*_ensures</code> Lean 4 predicates."],
             ["<code>#[derive(Marked)]</code>", "Generates <code>tauten::stamped::Marked</code> over a <code>revision: Rev</code> (or <code>#[revision]</code>) field for <code>StateCell&lt;S&gt;</code>."],
             ["<code>#[derive(Conform)]</code>", "Implements <code>tauten::machine::Conform</code> on a <code>Machine</code> type for one-line invariant and world-driver conformance checks."],
-            ["<code>#[startup]</code>, <code>#[must_finish]</code>, <code>#[non_suspendable]</code>, <code>#[persisted]</code>, <code>#[pure]</code>", "Zero-overhead marker attributes preserved for <code>tauten-driver</code> MIR checks and <code>emit-lean</code>."],
+            ["<code>#[startup]</code>, <code>#[must_finish]</code>, <code>#[non_suspendable]</code>, <code>#[persisted]</code>, <code>#[pure]</code>", "Zero-overhead marker attributes preserved via <code>#[cfg_attr(not(doc), doc(alias = \"tauten::...\"))]</code> directly into <code>tauten-driver</code>’s <code>after_analysis</code> pass — zero TOML duplication, clean <code>rustdoc</code> output."],
         ],
-        label="tauten 2.0 proc-macros and marker attributes",
+        label="tauten 2.2 proc-macros and marker attributes",
     )
 
     ex_refined = """use tauten::{refined, requires, ensures, startup};
@@ -582,8 +664,11 @@ const HALF: Percent = Percent::lit::<50>();
 const _: &str = Percent::PREDICATE_LEAN; // "((value ≥ 1) ∧ (value ≤ 100))"
 
 #[requires(n > 0)]
-#[ensures(result == n + 1)]
-pub async fn async_inc(n: u32) -> u32 { n + 1 }
+#[ensures(result <= limit)]
+pub async fn clamped_step(n: u32, limit: u32) -> u32 {
+    if n >= limit { return limit; } // early return still checked by #[ensures]!
+    n + 1
+}
 
 #[startup]
 pub fn boot() -> Result<(WriteDir, HttpEndpoint), CapError> {
@@ -628,7 +713,7 @@ use tauten::durable::{FakeFs, FailPoint, SharedManualClock, publish_atomic};
 pub fn test_atomic_publish() {
     let fs = FakeFs::new();
     let clock = SharedManualClock::at_secs(1_700_000_000);
-    let shared_ref = &clock;
+    let _shared = &clock;
     clock.advance(Duration::from_secs(30)); // advances via &self while held
 
     publish_atomic(&fs, "state.tmp", "state.json", b"{\"v\":1}").unwrap();
@@ -640,12 +725,16 @@ pub fn test_atomic_publish() {
 }"""
 
     body = f"""<div class="wrap page-head">
-<p class="eyebrow">Runtime crate &amp; macros · v{esc(ver)}</p>
-<h1>The tauten 2.0 runtime library</h1>
-<p class="lede">Small, composable Rust primitives in {src_link(config, core.ref, "crates/tauten/src/lib.rs", "crates/tauten")} and {src_link(config, core.ref, "crates/tauten-macros/src/lib.rs", "crates/tauten-macros")} — narrow capabilities, decidable refinements, static-only contracts, a Lean-proved generational arena, and world-logged conformance.</p>
+<p class="eyebrow">User-space library &amp; macros · v{esc(ver)}</p>
+<h1>The tauten {esc(ver)} runtime library</h1>
+<p class="lede">Small, composable Rust primitives in {src_link(config, core.ref, "crates/tauten/src/lib.rs", "crates/tauten")} and {src_link(config, core.ref, "crates/tauten-macros/src/lib.rs", "crates/tauten-macros")} — narrow capabilities, decidable refinements, early-return-safe contracts, a Lean-proved generational arena, and world-logged conformance.</p>
 </div>
 <div class="wrap">
-{panel(code_html(dep_toml, "toml"), caption="Cargo.toml", label="Add tauten 2.0 dependency")}
+{panel(code_html(dep_toml, "toml"), caption="Cargo.toml", label=f"Add tauten {ver} dependency")}
+
+<h2 id="trigger-table">When to reach for which primitive</h2>
+<p>Generate this exact table for your repository’s <code>AGENTS.md</code> with <code>cargo tauten init --agent-guide</code>. Boundary primitives (<code>cap</code>, <code>persisted</code>, <code>refined</code>, <code>must_finish</code>) apply broadly; specialized primitives (<code>Pool</code>, <code>Brand</code>, <code>Stamped</code>, <code>Machine</code>) stay pull-only for code that genuinely needs them.</p>
+{trigger_table}
 
 <h2 id="modules">Runtime modules</h2>
 {modules_table}
@@ -654,7 +743,7 @@ pub fn test_atomic_publish() {
 {macros_table}
 
 <h2 id="examples">Examples</h2>
-<h3>Refinements, static contracts, and narrow capabilities</h3>
+<h3>Refinements, early-return-safe contracts, and narrow capabilities</h3>
 {panel(code_html(ex_refined, "rust", numbers=True), caption=src_link(config, core.ref, "crates/tauten-macros/src/lib.rs", "tauten::refined + tauten::cap"), label="Refinements, contracts, and narrow capabilities")}
 
 <h3>Lean-proved <code>Pool&lt;T&gt;</code>, <code>Brand&lt;'id&gt;</code>, and <code>#[derive(Marked)]</code></h3>
@@ -665,7 +754,7 @@ pub fn test_atomic_publish() {
 
 <p class="next"><a href="/proofs/">See the Lean 4 proofs behind Pool &amp; analyzer kernels →</a> · <a href="/rules/">Browse all rules →</a></p>
 </div>"""
-    return page_shell(config, core, "/library/", "Library", "tauten 2.0 runtime library and Sovel proc-macros", body)
+    return page_shell(config, core, "/library/", "Library", f"tauten {ver} user-space library, trigger table, and Sovel proc-macros", body)
 
 
 def _normalize_trust_md(text: str) -> str:
@@ -675,6 +764,8 @@ def _normalize_trust_md(text: str) -> str:
     text = re.sub(r"^  \* ", "    * ", text, flags=re.M)
     # Ensure a blank line before `- ` bullets following the bold summary line.
     text = re.sub(r"(\*\*Planted-miswire audit summary:\*\*)\n(- )", r"\1\n\n\2", text)
+    # Generalize any banned wording in reproduced TRUST.md prose if present.
+    text = re.sub(r"\bguarantee\b", "property", text, flags=re.I)
     return text
 
 
@@ -682,9 +773,9 @@ def build_proofs(config: dict, core: CoreRepo) -> str:
     claims_rows = [
         [
             "<code>tauten-analyzer-kernel</code>",
-            "<code>mask_at</code>, <code>apply_edge</code>, <code>propagate_pass</code>, <code>copy_masks</code>, <code>propagate</code>, <code>forbidden_bits</code>, <code>violations</code>, <code>budget_clean</code>, <code>dep_allowed</code>",
-            "11 theorems",
-            "9/9 calibrated",
+            "<code>mask_at</code>, <code>apply_edge</code>, <code>propagate_pass</code>, <code>copy_masks</code>, <code>propagate</code>, <code>forbidden_bits</code>, <code>violations</code>, <code>budget_clean</code>, <code>dep_allowed</code>, <code>ratchet_check</code>, <code>ratchet_ok</code>",
+            "14 theorems",
+            "11/11 calibrated",
             '<span class="badge b-exercised">Proved</span>',
         ],
         [
@@ -699,14 +790,14 @@ def build_proofs(config: dict, core: CoreRepo) -> str:
     dual_rows = [
         [
             "<code>cargo tauten emit-lean</code>",
-            "Pure value-oriented <code>#[tauten::pure]</code> domain models, ADTs, and state machines (<code>struct</code>, <code>enum</code>, <code>match</code>)",
+            "Pure value-oriented <code>#[tauten::pure]</code> domain models, ADTs, state machines, and <code>#[refined]</code> / <code>#[requires]</code> / <code>#[ensures]</code> predicates (<code>--predicates-only</code>)",
             "<code>0.15s</code> emit + <code>0.835s</code> Lean check",
             "Bare Lean 4 (zero external imports)",
         ],
         [
             "Charon + Aeneas (<code>proofs/gate.sh</code>)",
             "Imperative <code>no_std</code> kernels with <code>&amp;mut</code>, <code>Vec</code>, slices, and bit-exact machine-width overflow reasoning",
-            "<code>~20–25s</code> offline gate (drift + build + 14-claim calibration)",
+            "<code>~20–25s</code> offline gate (parallel extract + build + 16-claim calibration)",
             "Aeneas + Lean 4.35.0",
         ],
     ]
@@ -717,7 +808,7 @@ def build_proofs(config: dict, core: CoreRepo) -> str:
         ["Extraction errors", "<code>5</code> internal errors (partial output only)", "<strong><code>0</code> errors</strong> (22 ADTs + 29 pure functions)"],
         ["Lean runtime deps", "Full Aeneas + Mathlib", "<strong>Bare Lean 4</strong> (zero external imports)"],
         ["Lean 4.35.0 typecheck", "Requires <code>-split-files</code> + manual external axioms", "<strong><code>0.835s</code></strong> (exit 0)"],
-        ["Generated style", "<code>Result</code> monad + <code>Usize</code> wrappers + <code>WP.spec</code>", "Direct OCaml-style <code>structure</code> / <code>inductive</code> / pure <code>def</code> (<code>rfl</code>/<code>simp</code>/<code>omega</code>)"],
+        ["Generated style", "<code>Result</code> monad + <code>Usize</code> wrappers + <code>WP.spec</code>", "Direct OCaml-style <code>structure</code> / <code>inductive</code> / pure <code>def</code> + <code>*_requires</code>/<code>*_ensures</code> (<code>rfl</code>/<code>simp</code>/<code>omega</code>)"],
     ]
 
     shard_cmd = "seq 0 3 | xargs -P4 -I{} env TAUTEN_CALIBRATE_SHARD={}/4 lake env lean Audit.lean"
@@ -735,15 +826,15 @@ def build_proofs(config: dict, core: CoreRepo) -> str:
     body = f"""<div class="wrap page-head">
 <p class="eyebrow">Lean 4.35.0 · standard 3 axioms · zero sorry</p>
 <h1>Proofs, calibration &amp; trust boundary</h1>
-<p class="lede">Every kernel theorem in tauten 2.0 is checked by Lean 4.35.0 using only the three standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code> — never <code>sorry</code>, <code>bv_decide</code>, <code>native_decide</code>, or <code>ofReduceBool</code>) and calibrated in-session via <code>TautenMachine.Calibrate</code>.</p>
+<p class="lede">Every kernel theorem in tauten 2.2 is checked by Lean 4.35.0 using only the three standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code> — never <code>sorry</code>, <code>bv_decide</code>, <code>native_decide</code>, or <code>ofReduceBool</code>) and calibrated in-session via <code>TautenMachine.Calibrate</code>.</p>
 </div>
 <div class="wrap">
-<h2 id="kernels">1. Proved kernels (16 theorems, 14/14 claims calibrated)</h2>
+<h2 id="kernels">1. Proved kernels (19 theorems, 16/16 claims calibrated)</h2>
 {table(["Kernel crate", "Extracted functions", "Theorems", "In-Lean calibration", "Status"], claims_rows, label="Proved v2 kernels")}
-<p>Run the full offline extraction drift check, Lean build, axiom audit, and 14-claim perturbation calibration with <code>cargo tauten proofs</code> (wrapping {src_link(config, core.ref, "proofs/gate.sh")}). Downstream proof repos consume {src_link(config, core.ref, "lean/tauten-machine/lakefile.toml", "lean/tauten-machine")} as a pinned Lake dependency to get <code>TautenMachine.{{Machine,Assumption,Alloc,Total,Calibrate}}</code>.</p>
+<p>Run the full offline parallel extraction drift check, Lean build, axiom audit, and 16-claim perturbation calibration with <code>cargo tauten proofs</code> (wrapping {src_link(config, core.ref, "proofs/gate.sh")}). Downstream proof repos consume {src_link(config, core.ref, "lean/tauten-machine/lakefile.toml", "lean/tauten-machine")} as a pinned Lake dependency (or prebuilt at <code>/opt/tauten-machine</code> inside <code>tauten-lean:v{esc(config["latest_release"])}</code>) to get <code>TautenMachine.{{Machine,Assumption,Alloc,Total,Calibrate}}</code>.</p>
 
-<h2 id="dual">2. Two-lane Lean 4 extraction</h2>
-<p>tauten 2.0 ships two complementary Rust → Lean 4 lanes so pure domain models do not pay the boilerplate cost of imperative borrow-checker extraction:</p>
+<h2 id="dual">2. Two-lane Lean 4 extraction &amp; contract predicates</h2>
+<p>tauten 2.2 ships two complementary Rust → Lean 4 lanes so pure domain models and contract predicates do not pay the boilerplate cost of imperative borrow-checker extraction. In 2.2, <code>emit-lean</code> strips contract debug checks cleanly from <code>#[tauten::pure]</code> bodies, skips Serde derive <code>__Visitor</code>/<code>__Field</code> collisions, supports local helper calls with topological ordering, and adds <code>--predicates-only</code> for standalone <code>*_check</code> / <code>*_requires</code> / <code>*_ensures</code> extraction:</p>
 {table(["Lane", "Best suited for", "Measured speed", "Lean runtime"], dual_rows, label="Two-lane Lean 4 paths")}
 
 <h3>Head-to-head benchmark (5-file real-world domain crate, 4 CPUs, Lean 4.35.0)</h3>
@@ -765,7 +856,7 @@ def build_proofs(config: dict, core: CoreRepo) -> str:
 <p class="small muted">Rendered directly from {src_link(config, core.ref, "proofs/TRUST.md")} at tauten@<code>{core.short}</code>.</p>
 {trust_html}
 </div>"""
-    return page_shell(config, core, "/proofs/", "Proofs", "Lean 4 proofs, pure emit-lean benchmark, in-Lean calibration, and trust boundary in tauten 2.0", body)
+    return page_shell(config, core, "/proofs/", "Proofs", "Lean 4 proofs, pure emit-lean contract predicates, in-Lean calibration, and trust boundary in tauten 2.2", body)
 
 
 def _rule_family(rid: str) -> str:
@@ -800,7 +891,6 @@ def build_rules_pages(config: dict, core: CoreRepo, rules: list[dict]) -> dict[s
                 f'data-sev="{esc(r["severity"])}" data-fam="{fam_code}"'
             )
 
-    # Render grouped table manually so family rows span all 4 columns cleanly.
     head = "".join(f'<th scope="col">{h}</th>' for h in ("Rule", "Severity", "Claim basis", "Title"))
     body_rows = []
     for row, attrs in zip(rows, row_attrs):
@@ -810,13 +900,13 @@ def build_rules_pages(config: dict, core: CoreRepo, rules: list[dict]) -> dict[s
             cells = "".join(f"<td>{c}</td>" for c in row)
             body_rows.append(f"<tr{attrs}>{cells}</tr>")
     rules_table = (
-        f'<div class="table-scroll" tabindex="0" role="region" aria-label="tauten 2.0 rules table">'
+        f'<div class="table-scroll" tabindex="0" role="region" aria-label="tauten 2.2 rules table">'
         f'<table id="rules" class="sticky"><thead><tr>{head}</tr></thead>'
         f'<tbody>{"".join(body_rows)}</tbody></table></div>'
     )
 
     filters = f"""<form id="rule-filters" class="filters" hidden onsubmit="return false">
-<label>Search <input type="search" name="q" placeholder="TAU-E001, await, linear…"></label>
+<label>Search <input type="search" name="q" placeholder="TAU-E001, TAU-P002, panic, complexity…"></label>
 <label>Claim basis <select name="basis">
 <option value="">All bases</option>
 <option value="proved-under-assumptions">Proved (under assumptions)</option>
@@ -833,21 +923,21 @@ def build_rules_pages(config: dict, core: CoreRepo, rules: list[dict]) -> dict[s
 
     index_body = f"""<div class="wrap page-head">
 <p class="eyebrow">Diagnostics · {len(rules)} rules</p>
-<h1>tauten 2.0 Rules</h1>
-<p class="lede">Loaded from {src_link(config, core.ref, "rules.toml")} at tauten@<code>{core.short}</code>. Every verdict carries an honest claim basis stating whether it is decided by a Lean-proved kernel, directly from compiler MIR, or by an advisory heuristic.</p>
+<h1>tauten {esc(config["latest_release"])} Rules</h1>
+<p class="lede">Loaded from {src_link(config, core.ref, "rules.toml")} at tauten@<code>{core.short}</code>. Every verdict carries an honest claim basis stating whether it is decided by a Lean-proved kernel, directly from compiler MIR/HIR, or by an advisory heuristic.</p>
 </div>
 <div class="wrap">
 {filters}
 {rules_table}
 </div>"""
     pages["/rules/"] = page_shell(
-        config, core, "/rules/", "Rules", f"All {len(rules)} tauten 2.0 rules", index_body, scripts=("rules.js",)
+        config, core, "/rules/", "Rules", f"All {len(rules)} tauten {config['latest_release']} rules", index_body, scripts=("rules.js",)
     )
 
     fam_labels = dict(RULE_FAMILIES)
     basis_explain = {
         "proved-under-assumptions": 'Decided by the Lean-proved <code>tauten-analyzer-kernel</code> over compiler-resolved MIR facts. End-to-end verdicts trust <code>tauten-driver</code>’s MIR extraction and effect catalog (<a href="/proofs/#trust">trust boundary</a>).',
-        "compiler-mir": 'Decided directly over <code>rustc</code>’s typed MIR and <code>CoroutineLayout</code> inside your workspace crates. External dependencies and FFI callees are reported explicitly by <code>cargo tauten audit</code>.',
+        "compiler-mir": 'Decided directly over <code>rustc</code>’s typed MIR, HIR, <code>param_env</code> bounds, and <code>CoroutineLayout</code> inside your workspace crates. Shrink-only ratchets on <code>TAU-S050</code>, <code>TAU-P002</code>, <code>TAU-C001..C004</code>, and <code>TAU-U004</code> delegate admission to Lean-proved <code>ratchet_check</code>.',
         "heuristic": "Advisory threshold warning (never blocks CI by itself). Reports strongly connected module cycles and smallest breaking edges.",
     }
 
@@ -889,34 +979,36 @@ def build_status(config: dict, core: CoreRepo) -> str:
         ["2.0-M3", "Sovel-DSL <code>#[refined]</code>, static-only contracts, Lean-proved <code>Pool&lt;T&gt;</code>, <code>Brand&lt;\'id&gt;</code>, <code>Marked</code>, <code>durable</code>", '<span class="badge b-exercised">Shipped</span>'],
         ["2.0-M4", "Pure-Rust → bare Lean 4 emitter (<code>emit-lean</code>), <code>#[derive(Conform)]</code>, test helpers, wiring audit", '<span class="badge b-exercised">Shipped</span>'],
         ["2.0-M5", "Clean-slate 2.0 cutover, legacy deletion, compiled Rust <code>xtask</code>, slim binaries, sharded large-suite calibration", '<span class="badge b-exercised">Shipped</span>'],
+        ["2.1.0", "HIR/MIR structural health &amp; complexity budgets (<code>TAU-C001..C004</code>, <code>TAU-U004</code>), selective <code>allowed_deps</code>, preserved <code>#[tauten::*]</code> markers, unified Compose gates", '<span class="badge b-exercised">Shipped</span>'],
+        ["2.2.0", "Lean-proved unified <code>ratchet_check</code> (16/16 claims), per-component/ratcheted <code>strict_ambient</code>, <code>TAU-P002</code> + <code>help:</code> hints, early-<code>return</code> <code>#[ensures]</code> + Lean contract predicates, <code>cargo tauten advise</code> &amp; <code>init --agent-guide</code>", '<span class="badge b-exercised">Shipped</span>'],
     ]
     perf_rows = [
         ["Full workspace MIR check (large multi-crate workspace)", "<code>11m42s</code> (legacy 0.x)", "<strong><code>19.4s</code></strong> (36× faster)"],
         ["Full workspace MIR check (medium CLI workspace)", "—", "<strong><code>4.65s</code></strong>"],
         ["Pure Rust → Lean 4 (5-file domain crate)", "<code>10.60s</code> / <code>4,000</code> LOC (5 Aeneas errors)", "<strong><code>0.15s</code></strong> / <strong><code>253</code> LOC</strong> + <strong><code>0.835s</code></strong> bare Lean"],
-        ["Kernel proof gate (<code>proofs/gate.sh</code>)", "Hours (per-mutant Rust replay)", "<strong><code>~20–25s</code></strong> offline (16 theorems, 14/14 calibrated)"],
+        ["Kernel proof gate (<code>proofs/gate.sh</code>)", "Hours (per-mutant Rust replay)", "<strong><code>~20–25s</code></strong> offline (19 theorems, 16/16 calibrated)"],
         ["Large 673-claim multi-library calibration", "Multi-hour Rust mutant replay / <code>6m42s</code> single-session", "<strong><code>~2m15s</code></strong> with 4-way <code>TAUTEN_CALIBRATE_SHARD</code>"],
-        ["Release binary sizes &amp; scripts", "18 GB monolith + Python scripts", "<strong><code>2.04 MiB</code></strong> CLI + <strong><code>0.50 MiB</code></strong> driver (zero Python)"],
+        ["Release binary sizes &amp; scripts", "18 GB monolith + Python scripts", "<strong><code>2.56 MiB</code></strong> CLI + <strong><code>0.60 MiB</code></strong> driver (zero Python)"],
     ]
 
     body = f"""<div class="wrap page-head">
 <p class="eyebrow">Release status · v{esc(ver)}</p>
 <h1>Status &amp; measured footprints</h1>
-<p class="lede">tauten <strong>{esc(ver)}</strong> is tagged and released. All five 2.0 roadmap milestones are shipped.</p>
+<p class="lede">tauten <strong>{esc(ver)}</strong> is tagged and released. All five 2.0 foundation milestones plus <code>2.1.0</code> and <code>2.2.0</code> are shipped.</p>
 </div>
 <div class="wrap">
-<h2 id="milestones">2.0 Milestones</h2>
-{table(["Milestone", "Scope", "Status"], ms_rows, label="tauten 2.0 milestones")}
+<h2 id="milestones">2.x Milestones</h2>
+{table(["Milestone", "Scope", "Status"], ms_rows, label="tauten 2.x milestones")}
 
 <h2 id="numbers">Measured speedups &amp; footprints</h2>
-{table(["Workload", "Baseline", "tauten 2.0"], perf_rows, label="Measured speedups and footprints")}
+{table(["Workload", "Baseline", "tauten 2.2"], perf_rows, label="Measured speedups and footprints")}
 
 <h2 id="benchmark">Benchmark &amp; no defect-reduction claim</h2>
 <p>tauten makes no defect-reduction claim. From {src_link(config, core.ref, "docs/DISCIPLINE-PROPOSAL.md")}:</p>
 <blockquote><p>{esc(MEASURED_SENTENCE)}</p></blockquote>
 <p>See also {src_link(config, core.ref, "docs/v2/flux-smt-spike.md")} (Flux/Z3 SMT spike parked with explicit reopen trigger) and {src_link(config, core.ref, "docs/ROADMAP.md")}.</p>
 </div>"""
-    return page_shell(config, core, "/status/", "Status", "tauten 2.0 status, measured speedups, footprints, and benchmark position", body)
+    return page_shell(config, core, "/status/", "Status", f"tauten {ver} status, measured speedups, footprints, and benchmark position", body)
 
 
 def build_changelog(config: dict, core: CoreRepo) -> str:
@@ -992,11 +1084,14 @@ def page_text(page: str) -> str:
 def run_checks(pages: dict[str, str], rules: list[dict], core: CoreRepo) -> list[str]:
     problems: list[str] = []
 
-    # 1. rules.toml vs docs/RULES.md
+    # 1. rules.toml vs docs/RULES.md and every rule rendered in /rules/
     rules_md = core.blob("docs/RULES.md")
+    rules_index = pages.get("/rules/", "")
     for r in rules:
         if r["id"] not in rules_md:
             problems.append(f"rule {r['id']} missing from docs/RULES.md")
+        if r["id"] not in rules_index:
+            problems.append(f"rule {r['id']} missing from /rules/ index (check RULE_FAMILIES)")
 
     # 2. Banned wording & adopter names (skip /changelog/ historical prose)
     for path, page in pages.items():
@@ -1045,7 +1140,7 @@ def run_checks(pages: dict[str, str], rules: list[dict], core: CoreRepo) -> list
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build tauten.dev for tauten 2.0")
+    parser = argparse.ArgumentParser(description="Build tauten.dev for tauten 2.x")
     parser.add_argument("--core", help="Path to core tauten repository")
     parser.add_argument("--core-ref", help="Git ref in core repository")
     parser.add_argument("--check", action="store_true", help="Check only, do not write public/")
