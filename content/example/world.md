@@ -8,15 +8,15 @@ design = true
 
 <% tournav 3 %>
 
-<div class="hero">
+<section class="hero" aria-labelledby="flow-title">
 
-<p class="eyebrow">Tour · Flow 3 of 4</p>
+<p class="eyebrow"><span class="dot dot-link" aria-hidden="true"></span>Tour · Flow 3 of 4</p>
 
-# Kernels &amp; hostile worlds
+<h1 id="flow-title">Kernels &amp; <em>hostile worlds</em></h1>
 
-How `draft` guarantees that a reader sees either the old page or the new page, **whole** — even under crashes, partial writes, power loss, and interference from other processes.
+<p class="lede">How <code>draft</code> guarantees that a reader sees either the old page or the new page, <strong>whole</strong> — even under crashes, partial writes, power loss, and interference from other processes.</p>
 
-</div>
+</section>
 
 <% show "notice" %>
 
@@ -38,7 +38,7 @@ pub enum State {
 
 Once the output directory exists, the kernel asks tauten to `Publish` the page, then handles the outcome:
 
-```rust file=spec/3.0/sketch/draft/src/kernel.rs badge=Rust_·_Transition hl=3,7
+```rust file=spec/3.0/sketch/draft/src/kernel.rs wrap badge=Rust_·_Transition hl=3,7
             // The directory is there from the second publication on.
             (State::MakingRoom { run, page, bytes }, Input::Answer(Answer::Done | Answer::Failed(Error::Exists))) => {
                 (State::Publishing { run }, Action::Do(Request::Publish(Publish { dir: SITE, path: page, bytes })))
@@ -76,7 +76,7 @@ To `draft`, `Publish` is one atomic request. Inside tauten's library, it expands
 
 **2. In the symbolic failure model** — splits writes byte-by-byte so a crash or power cut can land between any two bytes, or fail outright:
 
-```rust file=spec/3.0/sketch/publish/src/model.rs badge=Failure_model_·_model.rs hl=4,7
+```rust file=spec/3.0/sketch/publish/src/model.rs wrap badge=Failure_model_·_model.rs hl=4,7
         Request::WriteNew { name, .. } if seen.entries.contains_key(name) => vec![(w.clone(), Answered(Answer::Exists)), (w.clone(), failed)],
         Request::WriteNew { name, bytes } => {
             let ino = w.fresh();
@@ -126,7 +126,7 @@ The explorer checks four properties over three commands and two crashes against 
 <div><dt>P4</dt><dd>Succeeds when nothing blocks it (rejects no-op code)</dd></div>
 </dl>
 
-```rust file=spec/3.0/sketch/publish/src/explore.rs badge=Rust_·_World_claims hl=5,7
+```rust file=spec/3.0/sketch/publish/src/explore.rs wrap badge=Rust_·_World_claims hl=5,7
 pub const OLD_CLAIMS: [(&str, Claim<Ghost>); 4] = [("old (as seen) or new", old_or_new_seen), ("old (as durable) or new", old_or_new_durable),
     ("whole", whole), ("acknowledged or later", acknowledged_or_later)];
 

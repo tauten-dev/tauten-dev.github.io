@@ -6,13 +6,15 @@ section = "parts"
 design = true
 +++
 
-<div class="hero">
+<section class="hero" aria-labelledby="parts-title">
 
-# The twelve parts
+<p class="eyebrow"><span class="dot dot-brand" aria-hidden="true"></span>Architecture · Specification</p>
 
-The compiled program is read once. From what was read follows what is owed, in four kinds of claim. One function gives the verdict, and the server compares it with the last release. The other parts hold this up.
+<h1 id="parts-title">The twelve <em>parts</em></h1>
 
-</div>
+<p class="lede">The compiled program is read once. From what was read follows what is owed, in four kinds of claim. One function gives the verdict, and the server compares it with the last release. The other parts hold this up.</p>
+
+</section>
 
 <% show "notice" %>
 

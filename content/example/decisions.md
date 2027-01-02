@@ -8,15 +8,15 @@ design = true
 
 <% tournav 1 %>
 
-<div class="hero">
+<section class="hero" aria-labelledby="flow-title">
 
-<p class="eyebrow">Tour · Flow 1 of 4</p>
+<p class="eyebrow"><span class="dot dot-brand" aria-hidden="true"></span>Tour · Flow 1 of 4</p>
 
-# Decisions &amp; laws
+<h1 id="flow-title">Decisions &amp; <em>laws</em></h1>
 
-How tauten forces every decision function to carry a law and example cases — and catches a forgotten edge case before code is ever merged.
+<p class="lede">How tauten forces every decision function to carry a law and example cases — and catches a forgotten edge case before code is ever merged.</p>
 
-</div>
+</section>
 
 <% show "notice" %>
 

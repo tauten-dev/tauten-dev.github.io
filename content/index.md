@@ -6,27 +6,47 @@ section = ""
 design = true
 +++
 
-<div class="hero">
+<section class="hero" aria-labelledby="hero-title">
 
-<p class="eyebrow">Rust verification · Version 3.0 design</p>
+<p class="eyebrow is-dual"><span class="dot dot-brand" aria-hidden="true"></span><span class="dot dot-link" aria-hidden="true"></span>Rust verification · Version 3.0 design</p>
 
-# When may code written by agents be called green?
+<h1 id="hero-title">When may code written by agents be <em>called green?</em></h1>
 
-AI agents can make tests pass without making the code right. With **tauten**, you state once in Rust what must hold — tauten works out from the compiled program what else is owed, checks it across four tiers, and counts every change that weakens a promise.
+<p class="lede">AI agents can make tests pass without making the code right. With <strong>tauten</strong>, you state once in Rust what must hold — tauten works out from the compiled program what else is owed, checks it across four tiers, and counts every change that weakens a promise.</p>
 
 <div class="hero-actions">
 <a class="btn btn-primary" href="/example/decisions/">Start the 4-flow tour <span aria-hidden="true">→</span></a>
-<a class="btn btn-secondary" href="/example/">Browse all flows</a>
-<a class="btn btn-ghost" href="/status/">Where 3.0 stands</a>
+<a class="btn btn-brand" href="/example/">Browse all flows</a>
+<a class="btn btn-copper" href="/status/">Where 3.0 stands</a>
 </div>
 
-</div>
+</section>
 
 <% show "notice" %>
+
+<section class="band" aria-labelledby="loop">
+<div class="band-head">
+<p class="band-kicker">Architecture &amp; Verification Loop</p>
+
+## One program, four escalating tiers, one proved verdict {#loop}
+
+A pure Rust product moves from edit-time compiler checks through hostile-world exploration to a clean-checkout qualification gate — with every weakened promise counted against the last release.
+
+</div>
+
+<% show "arch-loop" %>
+
+</section>
+
+<section class="band" aria-labelledby="walkthrough">
+<div class="band-head">
+<p class="band-kicker">Interactive Walkthrough</p>
 
 ## Watch one function go from edit to release {#walkthrough}
 
 A small product (`draft`) decides whether a draft may be published: **approved, and not blocked**. Step through six real runs of the 3.0 skeleton to see how tauten catches a missing law, catches a bug, qualifies a release, and catches a sneaky law-weakening — all on the exact same function.
+
+</div>
 
 <div class="story-tour" data-tour>
 <div class="story-rail" role="tablist" aria-label="Six runs of may_publish">
@@ -280,52 +300,107 @@ later: the law no longer speaks of blocked drafts, `qualify`:
 <a class="story-deep-link" href="/example/decisions/">Read the complete annotated flow →</a>
 </div>
 </div>
+</section>
+
+<section class="band" aria-labelledby="flows">
+<div class="band-head">
+<p class="band-kicker">Guided Tour</p>
 
 ## Explore tauten 3.0 in four focused flows {#flows}
 
 Rather than one long dump, the walkthrough of `draft` is split into four short flows. Start at Flow 1 or jump straight to the mechanism you care about.
 
+</div>
+
 <% show "tour-cards" %>
+
+</section>
+
+<section class="band" aria-labelledby="green">
+<div class="band-head">
+<p class="band-kicker">Two-Part Guarantee</p>
 
 ## What green promises {#green}
 
-<div class="pair">
-<div class="promise-card">
+Every verdict separates what is proved purely from the run itself from what rests on named assumptions about the machine and engines.
 
-### About the run
+</div>
+
+<div class="pair">
+<article class="promise-card accent-brand">
+<p class="card-num">01 · About the run</p>
+
+### Everything owed was shown
 
 Everything that was owed was asked for. Every job that had to run came back with an answer. Nothing was refuted, and each claim was shown at least as strongly as its minimum asks. This needs no trust beyond the one function that says green, and it is proved.
 
-</div>
-<div class="promise-card">
+</article>
+<article class="promise-card accent-link">
+<p class="card-num">02 · About the product</p>
 
-### About the product
+### True under named assumptions
 
 Where the records tell the truth and the named assumptions hold, every claim is true at every point that was asked for. This is proved as well, from its conditions. The conditions are [assumptions with names](/parts/trusted-base/), and every result prints them.
 
-</div>
+</article>
 </div>
 
-Green does not say that the laws are the right ones, or that anything holds outside what was covered. And today both sentences speak of records. That they carry over to the program that ships is <% issue 460 %>, and open.
+<div class="callout">
+
+**What green does not claim:** Green does not say that the laws are the right ones, or that anything holds outside what was covered. Today both sentences speak of records; that they carry over to the program that ships is <% issue 460 %>, and open.
+
+</div>
+
+</section>
+
+<section class="band" aria-labelledby="tiers">
+<div class="band-head">
+<p class="band-kicker">Time Budgets &amp; Strength</p>
 
 ## Four tiers {#tiers}
 
 The same claims are owed at every tier. What grows is how strongly they have to be shown. A run that passes its budget has no verdict: it is not red, and it is never green.
 
+</div>
+
 <% show "tiers" %>
 
 <p class="section-link"><a href="/tiers/">What happens in a run, step by step →</a></p>
 
+</section>
+
+<section class="band" aria-labelledby="parts">
+<div class="band-head">
+<p class="band-kicker">Specification Map</p>
+
 ## Twelve parts {#parts}
 
+The compiled program is read once, claims are derived and shown across four kinds of evidence, and one proved function computes the verdict and ratchet.
+
+</div>
+
 <% show "map" %>
+
+</section>
+
+<section class="band" aria-labelledby="stands">
+<div class="band-head">
+<p class="band-kicker">Honest Accounting</p>
 
 ## Where it stands {#stands}
 
 The design makes <% .Standing %> statements about itself. Each has a status, and a check computes the status from the proofs, the programs and the runs behind it.
 
+</div>
+
 <% show "standing" %>
+
+<div class="callout">
 
 Two outside reviews found faults, which were repaired. Nobody outside has read the design since. The build begins with a walking skeleton that takes two claims through every stage, <% issue 498 %>.
 
+</div>
+
 <p class="section-link"><a href="/status/">Everything that is proved, assumed and open →</a></p>
+
+</section>

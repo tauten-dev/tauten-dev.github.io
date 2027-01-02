@@ -1,9 +1,138 @@
 {{define "notice"}}<aside class="notice" aria-label="About version 3.0">
-<span class="notice-tag">3.0 Design · Spec</span>
+<span class="notice-tag">3.0 Spec · Pre-Code</span>
 <div class="notice-body">
 <p><strong>tauten 3.0 is a design and checked specification — not yet built.</strong> Nothing to install yet. Every snippet and verdict below is quoted verbatim from a compiling sketch and runnable skeleton at commit <code>{{slice .Pins.Design.Commit 0 7}}</code>. <a href="/status/">Where 3.0 stands</a> · <a href="/2.x/">Install 2.x ({{.Pins.Release.Version}})</a></p>
 </div>
 </aside>{{end}}
+
+{{define "arch-loop"}}<figure class="arch-frame">
+<div class="arch-scroll">
+<svg class="arch-svg" viewBox="0 0 1040 376" role="img" aria-label="Architecture of tauten 3.0 showing a pure Rust product flowing through four verification tiers (a build 10s, b test 60s, c merge 10m, d qualify 60m) to a single proved verdict function and release ratchet, backed by the hostile world model and named assumptions.">
+  <defs>
+    <marker id="ta-brand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5z" fill="var(--brand)"/>
+    </marker>
+    <marker id="ta-link" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5z" fill="var(--link)"/>
+    </marker>
+    <marker id="ta-soft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5z" fill="var(--soft)"/>
+    </marker>
+  </defs>
+  <rect x="16" y="16" width="322" height="256" rx="14" fill="var(--brand-soft)" stroke="var(--brand-border)" stroke-width="1.5"/>
+  <rect x="16" y="16" width="322" height="4" rx="2" fill="var(--brand)"/>
+  <text x="34" y="47" class="mono" font-size="14.5" font-weight="700" fill="var(--brand)">Rust product</text>
+  <text x="320" y="47" text-anchor="end" font-size="11.5" fill="var(--soft)">Pure decisions &amp; kernel</text>
+  <rect x="34" y="64" width="286" height="46" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="46" y="83" font-size="12" font-weight="600" fill="var(--ink)">Decisions &amp; laws</text>
+  <text x="46" y="100" class="mono" font-size="10" fill="var(--soft)">#[tauten::law] · #[tauten::case]</text>
+  <rect x="34" y="120" width="286" height="46" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="46" y="139" font-size="12" font-weight="600" fill="var(--ink)">Refined constructs</text>
+  <text x="46" y="156" class="mono" font-size="10" fill="var(--soft)">#[tauten::refined] · rustc refusals</text>
+  <rect x="34" y="176" width="286" height="46" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="46" y="195" font-size="12" font-weight="600" fill="var(--ink)">Pure state-machine kernel</text>
+  <text x="46" y="212" class="mono" font-size="10" fill="var(--soft)">Action::Do(Request) · zero raw I/O</text>
+  <text x="34" y="252" class="mono" font-size="10" fill="var(--brand)">Read once by rustc · owed claims derived</text>
+  <line x1="340" y1="144" x2="373" y2="144" stroke="var(--brand)" stroke-width="1.8" marker-end="url(#ta-brand)"/>
+  <rect x="378" y="16" width="284" height="256" rx="14" fill="var(--surface)" stroke="var(--line-strong)" stroke-dasharray="5 4"/>
+  <text x="520" y="42" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="var(--ink)">FOUR-TIER VERIFICATION</text>
+  <text x="520" y="57" text-anchor="middle" font-size="11" fill="var(--soft)">Same claims · growing strength</text>
+  <rect x="394" y="70" width="252" height="38" rx="7" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="404" y="85" class="mono" font-size="10.5" font-weight="700" fill="var(--brand)">a · build</text>
+  <text x="636" y="85" text-anchor="end" class="mono" font-size="10" font-weight="700" fill="var(--link)">10 s</text>
+  <text x="404" y="100" class="mono" font-size="9.5" fill="var(--soft)">Compiler facts &amp; laws owed · 0 engines</text>
+  <rect x="394" y="116" width="252" height="38" rx="7" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="404" y="131" class="mono" font-size="10.5" font-weight="700" fill="var(--brand)">b · test</text>
+  <text x="636" y="131" text-anchor="end" class="mono" font-size="10" font-weight="700" fill="var(--link)">60 s</text>
+  <text x="404" y="146" class="mono" font-size="9.5" fill="var(--soft)">Cases, drawn inputs &amp; 1+1 world</text>
+  <rect x="394" y="162" width="252" height="38" rx="7" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="404" y="177" class="mono" font-size="10.5" font-weight="700" fill="var(--brand)">c · merge</text>
+  <text x="636" y="177" text-anchor="end" class="mono" font-size="10" font-weight="700" fill="var(--link)">10 m</text>
+  <text x="404" y="192" class="mono" font-size="9.5" fill="var(--soft)">All-inputs proof, deeper world + replay</text>
+  <rect x="394" y="208" width="252" height="44" rx="7" fill="var(--green-soft)" stroke="var(--green-border)" stroke-width="1.4"/>
+  <text x="404" y="225" class="mono" font-size="10.5" font-weight="700" fill="var(--green)">d · qualify</text>
+  <text x="636" y="225" text-anchor="end" class="mono" font-size="10" font-weight="700" fill="var(--green)">60 m</text>
+  <text x="404" y="241" class="mono" font-size="9.5" fill="var(--ink)">Clean checkout · 0 cache · release gate</text>
+  <line x1="664" y1="144" x2="697" y2="144" stroke="var(--link)" stroke-width="1.8" marker-end="url(#ta-link)"/>
+  <rect x="702" y="16" width="322" height="256" rx="14" fill="var(--link-soft)" stroke="var(--link-border)" stroke-width="1.5"/>
+  <rect x="702" y="16" width="322" height="4" rx="2" fill="var(--link)"/>
+  <text x="720" y="47" class="mono" font-size="14.5" font-weight="700" fill="var(--link)">Verdict &amp; ratchet</text>
+  <text x="1006" y="47" text-anchor="end" font-size="11.5" fill="var(--soft)">One proved judge</text>
+  <rect x="720" y="64" width="286" height="46" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="732" y="83" font-size="12" font-weight="600" fill="var(--ink)">Three endings (exit 0 · 1 · 2)</text>
+  <text x="732" y="100" class="mono" font-size="10"><tspan fill="var(--green)">green</tspan><tspan fill="var(--soft)"> · </tspan><tspan fill="var(--red)">red</tspan><tspan fill="var(--soft)"> · </tspan><tspan fill="var(--slack)">no verdict (timeout)</tspan></text>
+  <rect x="720" y="120" width="286" height="46" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="732" y="139" font-size="12" font-weight="600" fill="var(--ink)">Manifest vs last release</text>
+  <text x="732" y="156" class="mono" font-size="10" fill="var(--soft)">Every promise, pin &amp; check compared</text>
+  <rect x="720" y="176" width="286" height="46" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="732" y="195" font-size="12" font-weight="600" fill="var(--ink)">Ratchet &amp; server ledger</text>
+  <text x="732" y="212" class="mono" font-size="10"><tspan fill="var(--green)">count 0</tspan><tspan fill="var(--soft)"> ships · </tspan><tspan fill="var(--slack)">count &gt; 0</tspan><tspan fill="var(--soft)"> waits</tspan></text>
+  <text x="720" y="252" class="mono" font-size="10" fill="var(--link)">Only tier d qualifies · ledger remembers</text>
+  <line x1="520" y1="306" x2="520" y2="277" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ta-soft)"/>
+  <rect x="16" y="308" width="496" height="52" rx="10" fill="var(--surface)" stroke="var(--line)"/>
+  <text x="34" y="330" class="mono" font-size="10.5" font-weight="700" fill="var(--brand)">HOSTILE WORLD MODEL</text>
+  <text x="34" y="347" font-size="11.5" fill="var(--soft)">Kills · partial byte writes · power loss · foreign processes (Tiers b–d)</text>
+  <rect x="528" y="308" width="496" height="52" rx="10" fill="var(--surface)" stroke="var(--line)"/>
+  <text x="546" y="330" class="mono" font-size="10.5" font-weight="700" fill="var(--link)">TRUSTED BASE &amp; REPLAY</text>
+  <text x="546" y="347" font-size="11.5" fill="var(--soft)">Named assumptions printed on every result · model runs replayed on binary</text>
+</svg>
+</div>
+<figcaption class="arch-caption">One compiled Rust program feeds four escalating verification tiers. The same claims are owed at every tier; only a clean-checkout <code>tier d</code> run qualifies a release and compares its promise manifest against the baseline.</figcaption>
+</figure>{{end}}
+
+{{define "kernel-world"}}<figure class="arch-frame">
+<div class="arch-scroll">
+<svg class="arch-svg" viewBox="0 0 1040 248" role="img" aria-label="Pure kernel versus hostile world in the draft product: the pure Rust state machine emits Publish requests that run either on the real OS host or inside a symbolic hostile world with byte-level cuts, power loss, and foreign processes.">
+  <defs>
+    <marker id="kw-brand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5z" fill="var(--brand)"/>
+    </marker>
+    <marker id="kw-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5z" fill="var(--green)"/>
+    </marker>
+    <marker id="kw-link" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5z" fill="var(--link)"/>
+    </marker>
+  </defs>
+  <rect x="16" y="20" width="290" height="208" rx="14" fill="var(--brand-soft)" stroke="var(--brand-border)" stroke-width="1.5"/>
+  <rect x="16" y="20" width="290" height="4" rx="2" fill="var(--brand)"/>
+  <text x="34" y="51" class="mono" font-size="14.5" font-weight="700" fill="var(--brand)">draft kernel</text>
+  <text x="34" y="69" font-size="11.5" fill="var(--soft)">Pure Rust state machine (zero I/O)</text>
+  <rect x="34" y="84" width="254" height="46" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="46" y="103" class="mono" font-size="11.5" font-weight="600" fill="var(--ink)">may_publish(&amp;Draft)</text>
+  <text x="46" y="120" class="mono" font-size="10" fill="var(--soft)">approved &amp;&amp; !blocked · 3 cases</text>
+  <rect x="34" y="140" width="254" height="46" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="46" y="159" class="mono" font-size="11.5" font-weight="600" fill="var(--ink)">Publisher::step</text>
+  <text x="46" y="176" class="mono" font-size="10" fill="var(--soft)">Emits Action::Do(Request::Publish)</text>
+  <text x="34" y="211" class="mono" font-size="10" fill="var(--brand)">Invariant: only_what_may_go_out</text>
+  <line x1="308" y1="124" x2="351" y2="124" stroke="var(--brand)" stroke-width="1.8" marker-end="url(#kw-brand)"/>
+  <rect x="356" y="44" width="224" height="160" rx="12" fill="var(--surface)" stroke="var(--line-strong)" stroke-dasharray="5 4"/>
+  <text x="468" y="70" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="var(--ink)">PUBLISH CAPABILITY</text>
+  <text x="468" y="86" text-anchor="middle" font-size="11" fill="var(--soft)">Expands into 4 atomic steps</text>
+  <rect x="372" y="102" width="92" height="36" rx="6" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="418" y="124" text-anchor="middle" class="mono" font-size="10.5" fill="var(--brand)">1. WriteNew</text>
+  <rect x="472" y="102" width="92" height="36" rx="6" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="518" y="124" text-anchor="middle" class="mono" font-size="10.5" fill="var(--brand)">2. SyncData</text>
+  <rect x="372" y="148" width="92" height="36" rx="6" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="418" y="170" text-anchor="middle" class="mono" font-size="10.5" fill="var(--brand)">3. Rename</text>
+  <rect x="472" y="148" width="92" height="36" rx="6" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="518" y="170" text-anchor="middle" class="mono" font-size="10.5" fill="var(--brand)">4. SyncDir</text>
+  <path d="M582 104 C612 104 612 68 641 68" fill="none" stroke="var(--green)" stroke-width="1.8" marker-end="url(#kw-ok)"/>
+  <path d="M582 144 C612 144 612 180 641 180" fill="none" stroke="var(--link)" stroke-width="1.8" marker-end="url(#kw-link)"/>
+  <rect x="646" y="20" width="378" height="94" rx="12" fill="var(--green-soft)" stroke="var(--green-border)" stroke-width="1.4"/>
+  <text x="664" y="48" class="mono" font-size="13" font-weight="700" fill="var(--green)">Real host · host.rs</text>
+  <text x="1006" y="48" text-anchor="end" class="mono" font-size="10" font-weight="700" fill="var(--green)">PRODUCTION</text>
+  <text x="664" y="72" font-size="12" fill="var(--ink)">Executes real OS syscalls (create_new, fsync, rename)</text>
+  <text x="664" y="95" class="mono" font-size="10" fill="var(--soft)">Host::default() is private — product code cannot mint it</text>
+  <rect x="646" y="134" width="378" height="94" rx="12" fill="var(--link-soft)" stroke="var(--link-border)" stroke-width="1.4"/>
+  <text x="664" y="162" class="mono" font-size="13" font-weight="700" fill="var(--link)">Hostile world · model.rs</text>
+  <text x="1006" y="162" text-anchor="end" class="mono" font-size="10" font-weight="700" fill="var(--link)">TIERS b–d</text>
+  <text x="664" y="186" font-size="12" fill="var(--ink)">Byte-level partial writes, power loss, kills &amp; foreign procs</text>
+  <text x="664" y="209" class="mono" font-size="10" fill="var(--soft)">Explores 554,518 configs · catches all 10 planted bugs</text>
+</svg>
+</div>
+<figcaption class="arch-caption">Because <code>draft</code> never touches the OS directly, the exact same pure kernel runs against real syscalls in production and against byte-level power loss and foreign processes during verification.</figcaption>
+</figure>{{end}}
 
 {{define "tour-cards"}}<div class="flow-cards">
 {{- range .Flows}}
@@ -49,7 +178,7 @@
 {{- end}}
 </ol>{{end}}
 
-{{define "tiers"}}<div class="tiers">
+{{define "tiers"}}<div class="tiers-card"><div class="tiers">
 <div class="axis" aria-hidden="true"><span style="--at:0%">1 s</span><span style="--at:28.1%">10 s</span><span style="--at:50%">1 min</span><span style="--at:78.1%">10 min</span><span style="--at:100%">1 h</span></div>
 <section>
 <h3><b>a</b> Build</h3>
@@ -71,12 +200,12 @@
 </section>
 <section>
 <h3><b>d</b> Qualification</h3>
-<div class="bar" style="--to:100%"><span>60 min</span></div>
+<div class="bar bar-d" style="--to:100%"><span>60 min</span></div>
 <p class="when">On the build server, for a release</p>
 <p>Everything again from nothing, with no record of an earlier run. Fresh draws, the full bound and every replay. Only a green run here can become a release.</p>
 </section>
 </div>
-<p class="fine">Budgets on a logarithmic scale. They are limits that the design sets, and no tool has been measured against them.</p>{{end}}
+<p class="fine">Budgets on a logarithmic scale. They are limits that the design sets, and no tool has been measured against them.</p></div>{{end}}
 
 {{define "map-part"}}<a class="part" href="{{.URL}}"><b>{{.N}}</b> <span>{{.Name}}</span><small>{{.Line}}</small></a>{{end}}
 
@@ -95,13 +224,13 @@
 </div>{{end}}
 
 
-{{define "standing"}}<div class="standing">
+{{define "standing"}}<div class="standing-card"><div class="standing">
 <div class="certainty" aria-hidden="true">{{range .Statuses}}<i class="{{.}}" style="--share:{{$.Share ($.Total .) $.Standing}}"></i>{{end}}</div>
 <dl>{{range .Statuses}}<div><dt><i class="{{.}}" aria-hidden="true"></i>{{.}}</dt><dd>{{$.Total .}}</dd></div>{{end}}</dl>
-</div>{{end}}
+</div></div>{{end}}
 
-{{define "parts-table"}}<div class="scroll" tabindex="0" role="region" aria-label="The parts and their statements">
-<table class="parts-table">
+{{define "parts-table"}}<div class="table-wrap" tabindex="0" role="region" aria-label="The parts and their statements">
+<table class="spec parts-table">
 <thead><tr><th scope="col">Part</th><th scope="col" class="wide">What it is for</th>{{range .Statuses}}<th scope="col" class="num">{{.}}</th>{{end}}</tr></thead>
 <tbody>
 {{- range .Parts}}{{$p := .}}
@@ -186,10 +315,10 @@
 <div class="says">{{.}}</div>{{else}}Limits</h2>
 <p>The page on <a href="{{$s.Design $p.Wiki}}">the mathematics</a> ends with what this part does not show.</p>{{end}}{{end}}
 <h2 id="statements">What is known</h2>
-<div class="standing">
+<div class="standing-card"><div class="standing">
 <div class="certainty" aria-hidden="true">{{range $s.Statuses}}<i class="{{.}}" style="--share:{{$s.Share ($p.Count .) $p.Standing}}"></i>{{end}}</div>
 <dl>{{range $s.Statuses}}<div><dt><i class="{{.}}" aria-hidden="true"></i>{{.}}</dt><dd>{{$p.Count .}}</dd></div>{{end}}</dl>
-</div>
+</div></div>
 {{with $p.Count "refuted"}}<p>{{.}} earlier {{if eq . 1}}wording was{{else}}wordings were{{end}} refuted, and the {{if eq . 1}}counterexample stays as a test{{else}}counterexamples stay as tests{{end}}.</p>{{end}}
 <h3 id="open">Open</h3>
 <p>Each of these rows says what would settle it. The numbers in front are sections of the mathematics.</p>

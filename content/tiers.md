@@ -6,13 +6,15 @@ section = "tiers"
 design = true
 +++
 
-<div class="hero">
+<section class="hero" aria-labelledby="tiers-title">
 
-# From an edit to a release
+<p class="eyebrow"><span class="dot dot-brand" aria-hidden="true"></span>Four Tiers · Budgets &amp; Server</p>
 
-An author hears something after every edit, and only the build server can qualify a release. In between, the same claims are shown more and more strongly.
+<h1 id="tiers-title">From an edit <em>to a release</em></h1>
 
-</div>
+<p class="lede">An author hears something after every edit, and only the build server can qualify a release. In between, the same claims are shown more and more strongly.</p>
+
+</section>
 
 <% show "notice" %>
 
@@ -26,7 +28,7 @@ A later tier repeats what the earlier ones ask for and adds its own jobs. Tiers 
 
 ## How a run ends {#ends}
 
-<div class="ends">
+<div class="table-wrap ends">
 
 | Status | Verdict | When |
 |---|---|---|

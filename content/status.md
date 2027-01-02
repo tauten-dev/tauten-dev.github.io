@@ -6,13 +6,15 @@ section = "status"
 design = true
 +++
 
-<div class="hero">
+<section class="hero" aria-labelledby="status-title">
 
-# Where 3.0 stands
+<p class="eyebrow"><span class="dot dot-link" aria-hidden="true"></span>Honest Accounting · 3.0 Spec</p>
 
-There is a design and a checked specification. There is no tool. This page says how much of the design is known, and where it is weakest.
+<h1 id="status-title">Where 3.0 <em>stands</em></h1>
 
-</div>
+<p class="lede">There is a design and a checked specification. There is no tool. This page says how much of the design is known, and where it is weakest.</p>
+
+</section>
 
 <% show "notice" %>
 
@@ -22,6 +24,8 @@ Every claim the design makes about itself is a row with a status. The status is 
 
 <% show "standing" %>
 
+<div class="table-wrap">
+
 | Status | What stands behind it |
 |---|---|
 | proved | Lean's kernel accepted the statement, with no axiom beyond its standard three |
@@ -29,6 +33,8 @@ Every claim the design makes about itself is a row with a status. The status is 
 | assumed | nothing: it is a named row of the [trusted base](/parts/trusted-base/) |
 | defined | it is a definition |
 | open | nothing yet, and an issue says what would settle it |
+
+</div>
 
 Another <% .Total "refuted" %> statements are earlier wordings that turned out to be false. Each has a counterexample, and it is kept as a test that the present wording has to pass.
 

@@ -6,47 +6,92 @@ section = "example"
 design = true
 +++
 
-<div class="hero">
+<section class="hero" aria-labelledby="tour-title">
 
-<p class="eyebrow">Guided tour · Four flows</p>
+<p class="eyebrow is-dual"><span class="dot dot-brand" aria-hidden="true"></span><span class="dot dot-link" aria-hidden="true"></span>Guided tour · Four flows</p>
 
-# A product under 3.0
+<h1 id="tour-title">A small product <em>under 3.0.</em></h1>
 
-Meet `draft` — a small publisher that reads `drafts/NAME` and writes `public/NAME`. We follow it across four focused flows so you can see one mechanism at a time instead of everything at once.
+<p class="lede">Meet <code>draft</code> — a small publisher that reads <code>drafts/NAME</code> and writes <code>public/NAME</code>. Follow it across four focused flows so you see one verification mechanism at a time.</p>
 
 <div class="hero-actions">
 <a class="btn btn-primary" href="/example/decisions/">Begin Flow 1: Decisions &amp; laws <span aria-hidden="true">→</span></a>
+<a class="btn btn-brand" href="#runs">Jump to the 8-run wire</a>
 </div>
 
-</div>
+</section>
 
 <% show "notice" %>
 
+<section class="band" aria-labelledby="promises">
+<div class="band-head">
+<p class="band-kicker">The Product Contract</p>
+
 ## Two promises `draft` has to keep {#promises}
 
-<div class="pair">
-<div class="promise-card">
+Every run in this tour checks the same two guarantees — one about pure business logic, and one about crash safety on disk.
 
-### 1. The right drafts go out
+</div>
+
+<div class="pair">
+<article class="promise-card accent-brand">
+<p class="card-num">Promise 01 · Pure decision</p>
+
+### The right drafts go out
 
 A draft is published **if and only if** it is approved and not blocked. Nobody should be able to forget the block check — or silently delete the requirement later.
 
-</div>
-<div class="promise-card">
+</article>
+<article class="promise-card accent-link">
+<p class="card-num">Promise 02 · Crash durability</p>
 
-### 2. Readers never see a half-written page
+### Readers never see a half-written page
 
 Whoever reads `public/NAME` sees either the old page or the new page, **whole**, even if the process is killed, the disk refuses a call, another program interferes, or power cuts out mid-write.
 
+</article>
 </div>
+
+</section>
+
+<section class="band" aria-labelledby="model">
+<div class="band-head">
+<p class="band-kicker">Pure Kernel vs Hostile World</p>
+
+## One state machine, two worlds {#model}
+
+Because product code never calls raw OS APIs directly, tauten runs the exact same kernel on the real host in production and inside a byte-level failure model during verification.
+
 </div>
+
+<% show "kernel-world" %>
+
+</section>
+
+<section class="band" aria-labelledby="flows">
+<div class="band-head">
+<p class="band-kicker">Four Focused Flows</p>
 
 ## Pick a flow {#flows}
 
+Start from Flow 1 for the full story, or jump directly to constructs, hostile-world exploration, or the release ratchet.
+
+</div>
+
 <% show "tour-cards" %>
+
+</section>
+
+<section class="band" aria-labelledby="runs">
+<div class="band-head">
+<p class="band-kicker">Full Timeline</p>
 
 ## All eight runs on one wire {#runs}
 
 Across Flow 1 and Flow 4, the same `may_publish` function runs eight times as its code and law evolve. Click any bead to jump straight to that exact run. On the last run, the law is weakened to fit buggy code — it stays green, and the wire sags under **count 12**.
 
+</div>
+
 <% show "runs" %>
+
+</section>

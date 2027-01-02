@@ -8,15 +8,15 @@ design = true
 
 <% tournav 2 %>
 
-<div class="hero">
+<section class="hero" aria-labelledby="flow-title">
 
-<p class="eyebrow">Tour · Flow 2 of 4</p>
+<p class="eyebrow"><span class="dot dot-brand" aria-hidden="true"></span>Tour · Flow 2 of 4</p>
 
-# Constructs &amp; compile-time refusals
+<h1 id="flow-title">Constructs &amp; <em>compile-time refusals</em></h1>
 
-Some bugs shouldn't wait for tests or solvers. A **construct** locks an invariant into a Rust type so invalid values, forged verdicts, and direct I/O fail to compile.
+<p class="lede">Some bugs shouldn't wait for tests or solvers. A <strong>construct</strong> locks an invariant into a Rust type so invalid values, forged verdicts, and direct I/O fail to compile.</p>
 
-</div>
+</section>
 
 <% show "notice" %>
 

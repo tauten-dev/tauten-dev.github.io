@@ -8,15 +8,15 @@ design = true
 
 <% tournav 4 %>
 
-<div class="hero">
+<section class="hero" aria-labelledby="flow-title">
 
-<p class="eyebrow">Tour · Flow 4 of 4</p>
+<p class="eyebrow"><span class="dot dot-link" aria-hidden="true"></span>Tour · Flow 4 of 4</p>
 
-# Qualification &amp; the ratchet
+<h1 id="flow-title">Qualification &amp; <em>the ratchet</em></h1>
 
-Passing local checks is not a release. Here is how the build server qualifies a clean commit, lets safe refactors ship at **count 0**, and catches a weakened law at **count 12**.
+<p class="lede">Passing local checks is not a release. Here is how the build server qualifies a clean commit, lets safe refactors ship at <strong>count 0</strong>, and catches a weakened law at <strong>count 12</strong>.</p>
 
-</div>
+</section>
 
 <% show "notice" %>
 
