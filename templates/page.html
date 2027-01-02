@@ -1,0 +1,69 @@
+{{define "page"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'">
+<title>{{.Title}}{{if ne .URL "/"}} · tauten{{end}}</title>
+<meta name="description" content="{{.Description}}">
+{{- if ne .URL "/404.html"}}
+<link rel="canonical" href="{{.Site.Pins.Site}}{{.URL}}">
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:description" content="{{.Description}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{.Site.Pins.Site}}{{.URL}}">
+<meta property="og:image" content="{{.Site.Pins.Site}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+{{- end}}
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef1f2">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c1928">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v={{.Site.Version}}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<a class="brand" href="/">{{template "mark"}}tauten</a>
+<nav aria-label="Main"><ul>
+<li><a href="/example/"{{if eq .Section "example"}} aria-current="page"{{end}}>Example</a></li>
+<li><a href="/parts/"{{if eq .Section "parts"}} aria-current="page"{{end}}>Parts</a></li>
+<li><a href="/tiers/"{{if eq .Section "tiers"}} aria-current="page"{{end}}>Tiers</a></li>
+<li><a href="/status/"{{if eq .Section "status"}} aria-current="page"{{end}}>Status</a></li>
+<li><a href="/2.x/"{{if eq .Section "2.x"}} aria-current="page"{{end}}>2.x</a></li>
+</ul></nav>
+</header>
+<main id="main">
+{{.Body}}
+</main>
+<footer>
+<p>{{if .Design}}This page describes the design at commit <a href="{{.Site.Design "docs/architecture/3.0.md"}}">{{slice .Site.Pins.Design.Commit 0 7}}</a>. Every example and every answer of the tool is quoted from a file there.{{else}}The last release is {{.Site.Pins.Release.Version}}. Version 3.0 is <a href="/status/">a design that is not built</a>.{{end}}</p>
+<ul>
+<li><a href="{{.Site.Pins.Repository}}">GitHub</a></li>
+<li><a href="{{.Site.Pins.Repository}}/issues/435">State of 3.0</a></li>
+<li><a href="{{.Site.Pins.Repository}}/issues">Issues</a></li>
+<li><a href="/2.x/">2.x reference</a></li>
+</ul>
+</footer>
+</body>
+</html>
+{{end}}
+
+{{define "moved"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This page moved · tauten</title>
+<meta http-equiv="refresh" content="0; url={{.To}}">
+<link rel="canonical" href="{{.Site.Pins.Site}}/2.x/">
+<link rel="stylesheet" href="/assets/site.css?v={{.Site.Version}}">
+</head>
+<body><main id="main"><div class="hero"><h1>This page moved</h1><p>It is now a part of the <a href="{{.To}}">2.x reference</a>.</p></div></main></body>
+</html>
+{{end}}
+
+{{define "mark"}}<svg class="mark" viewBox="0 0 96 96" aria-hidden="true"><path class="weight" d="M48 30L57 37V65L48 80L39 65V37Z"/><path class="wire" d="M15 23L48 33L81 23"/><circle class="weight" cx="15" cy="23" r="6"/><circle class="weight" cx="81" cy="23" r="6"/></svg>{{end}}

@@ -1,0 +1,105 @@
+# The parts in the order of the design. The statements and their statuses are read from the core repository.
+
+[[part]]
+n = 0
+slug = "model"
+name = "The model"
+line = "A product as a transition system."
+doc = "docs/architecture/3.0.md"
+wiki = "docs/wiki/3.0/3.0-00-Model.md"
+
+[[part]]
+n = 1
+slug = "facts"
+name = "Facts"
+line = "One reader inside the compiler writes the program down as tables."
+doc = "docs/architecture/3.0/01-facts.md"
+wiki = "docs/wiki/3.0/3.0-01-Facts.md"
+
+[[part]]
+n = 2
+slug = "effects"
+name = "Effects"
+line = "Every function gets the set of things it can do to the outside world."
+doc = "docs/architecture/3.0/02-effects.md"
+wiki = "docs/wiki/3.0/3.0-02-Effects.md"
+
+[[part]]
+n = 3
+slug = "constructs"
+name = "Constructs"
+line = "Types whose values cannot be wrong, and a rule that looks for a way round them."
+doc = "docs/architecture/3.0/03-constructs.md"
+wiki = "docs/wiki/3.0/3.0-03-Constructs.md"
+
+[[part]]
+n = 4
+slug = "laws"
+name = "Laws"
+line = "What must be true of an answer, stated once in Rust and shown by several engines."
+doc = "docs/architecture/3.0/04-laws.md"
+wiki = "docs/wiki/3.0/3.0-04-Laws.md"
+
+[[part]]
+n = 5
+slug = "world"
+name = "World"
+line = "The product against crashes, power loss and other programs, explored and then replayed."
+doc = "docs/architecture/3.0/05-world.md"
+wiki = "docs/wiki/3.0/3.0-05-World.md"
+
+[[part]]
+n = 6
+slug = "verdict"
+name = "Verdict"
+line = "One small function, and the only place that says green."
+doc = "docs/architecture/3.0/06-verdict.md"
+wiki = "docs/wiki/3.0/3.0-06-Verdict.md"
+
+[[part]]
+n = 7
+slug = "ratchet"
+name = "Ratchet"
+line = "Everything that got looser since the last release, as a number with a list behind it."
+doc = "docs/architecture/3.0/07-ratchet.md"
+wiki = "docs/wiki/3.0/3.0-07-Ratchet.md"
+
+[[part]]
+n = 8
+slug = "derive-and-compare"
+name = "Derive and compare"
+line = "Every file that is not Rust is generated, tied to the Rust, or counted."
+doc = "docs/architecture/3.0/08-derive-and-compare.md"
+wiki = "docs/wiki/3.0/3.0-08-Derive-and-compare.md"
+
+[[part]]
+n = 9
+slug = "trusted-base"
+name = "Trusted base"
+line = "What every green takes for granted, by name, printed with the result."
+doc = "docs/architecture/3.0/09-trusted-base.md"
+wiki = "docs/wiki/3.0/3.0-09-Trusted-base.md"
+
+[[part]]
+n = 10
+slug = "nothing-is-opt-in"
+name = "Nothing is opt-in"
+line = "What is owed is worked out from the program. Nobody has to remember to ask."
+doc = "docs/architecture/3.0/10-nothing-is-opt-in.md"
+wiki = "docs/wiki/3.0/3.0-10-Nothing-is-opt-in.md"
+
+[[part]]
+n = 11
+slug = "tauten-under-itself"
+name = "tauten under itself"
+line = "tauten is a product under its own rules, and something outside it breaks the circle."
+doc = "docs/architecture/3.0/11-tauten-under-itself.md"
+wiki = "docs/wiki/3.0/3.0-11-Tauten-under-itself.md"
+
+[[part]]
+n = 12
+slug = "tiers-and-cost"
+name = "Tiers and cost"
+line = "Four tiers with a time budget each. They differ in strength and never in what is owed."
+doc = "docs/architecture/3.0/12-tiers-and-cost.md"
+wiki = "docs/wiki/3.0/3.0-12-Tiers-and-cost.md"

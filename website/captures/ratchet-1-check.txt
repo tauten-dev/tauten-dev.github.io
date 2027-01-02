@@ -1,9 +1,0 @@
-# core: 01bc4d373eb32aeb1031e4874166f408210ef773
-# cmd: cargo tauten check
-# cwd: website/scratch/ratchet
-# exit: 0
-# note: src/lib.rs is step1.rs; the baseline was just recorded
-# ---
-warnings (run with --warnings to list them):
-       1  TAU-D001  Documented public API
-tauten: 0 error(s), 1 warning(s), 2 accepted by the baseline
