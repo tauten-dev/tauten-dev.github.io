@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"html"
+	"html/template"
 	"regexp"
 	"strconv"
 	"strings"
@@ -255,6 +256,24 @@ func (q quotes) render(w util.BufWriter, source []byte, node ast.Node, entering 
 		`<figure class="%s"%s><div class="quote-head"><span class="quote-badge">%s</span><a class="quote-file" href="%s%s">%s <span class="quote-lines">%s</span></a><button class="quote-copy" type="button" hidden>Copy</button></div><pre tabindex="0" role="region" aria-label="%s, %s"><code>%s</code></pre></figure>`+"\n",
 		class, id, html.EscapeString(badge), q.core.link(commit, file), hash, html.EscapeString(short), lines, html.EscapeString(short), ariaLines, shown)
 	return ast.WalkSkipChildren, nil
+}
+
+// renderSnippet highlights a standalone command snippet (used on /toolchain/ for real CLI examples)
+// with the same chrome and Copy button as verbatim quotations, without relaxing the quotation check on markdown fences.
+func renderSnippet(lang, badge, label, href, tone, code string) (template.HTML, error) {
+	shown, err := highlightLines(lang, strings.TrimSpace(dedent(code)), 1, false, nil)
+	if err != nil {
+		return "", err
+	}
+	class := "quote code-block snippet"
+	if tone != "" {
+		class += " tone-" + tone
+	}
+	var out strings.Builder
+	fmt.Fprintf(&out,
+		`<figure class="%s"><div class="quote-head"><span class="quote-badge">%s</span><a class="quote-file" href="%s">%s</a><button class="quote-copy" type="button" hidden>Copy</button></div><pre tabindex="0" role="region" aria-label="%s"><code>%s</code></pre></figure>`,
+		class, html.EscapeString(badge), html.EscapeString(href), html.EscapeString(label), html.EscapeString(badge+" commands"), shown)
+	return template.HTML(out.String()), nil
 }
 
 // dedent takes away the indentation that all lines share.

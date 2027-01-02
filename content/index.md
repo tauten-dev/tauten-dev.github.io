@@ -15,14 +15,32 @@ design = true
 <p class="lede">AI agents can make tests pass without making the code right. With <strong>tauten</strong>, you state once in Rust what must hold — tauten works out from the compiled program what else is owed, checks it across four tiers, and counts every change that weakens a promise.</p>
 
 <div class="hero-actions">
-<a class="btn btn-primary" href="/example/decisions/">Start the 4-flow tour <span aria-hidden="true">→</span></a>
-<a class="btn btn-brand" href="/example/">Browse all flows</a>
+<a class="btn btn-primary" href="/toolchain/">How the 3-tool chain works <span aria-hidden="true">→</span></a>
+<a class="btn btn-brand" href="/example/decisions/">Start the 4-flow tour</a>
 <a class="btn btn-copper" href="/status/">Where 3.0 stands</a>
 </div>
 
 </section>
 
 <% show "notice" %>
+
+<section class="band" aria-labelledby="toolchain">
+<div class="band-head">
+<p class="band-kicker">The 3.0 Toolchain at a Glance</p>
+
+## Three small tools, one gauntlet {#toolchain}
+
+Before Rust code ever reaches a release gate, two smaller tools guard your tool boundaries and your design models. Each runs standalone over plain JSON/JSONL manifests.
+
+</div>
+
+<% show "toolchain-cards" %>
+
+<% show "toolchain-pipeline" %>
+
+<p class="section-link"><a href="/toolchain/">Read the plain-English toolchain guide, real commands &amp; cheat-sheet →</a></p>
+
+</section>
 
 <section class="band" aria-labelledby="loop">
 <div class="band-head">
@@ -397,7 +415,7 @@ The design makes <% .Standing %> statements about itself. Each has a status, and
 
 <div class="callout">
 
-Two outside reviews found faults, which were repaired. Nobody outside has read the design since. The build begins with a walking skeleton that takes two claims through every stage, <% issue 498 %>.
+Three outside reviews have now read the design. The release baseline has been simplified to one linear baseline on <code>main</code>, <code>froe</code> is shipped, <code>assay</code> is in progress, and Step-0 real-code measurements are running before building the tiny <code>tauten</code> 3.0 core (<% issue 498 %>).
 
 </div>
 

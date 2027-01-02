@@ -1365,9 +1365,229 @@ main > .rules { max-width: 54rem; }
 .footer-about { max-width: 24rem; }
 .footer-about p { margin: 0; line-height: 1.55; }
 
+/* 3-Tool Toolchain Strip, Detail Cards, Status Pills & Human Workflow */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  font: 650 .71rem/1 var(--mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  padding: .28rem .58rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.status-shipped {
+  color: var(--green);
+  background: var(--green-soft);
+  border: 1px solid var(--green-border);
+}
+.status-progress {
+  color: var(--slack);
+  background: var(--slack-soft);
+  border: 1px solid var(--slack-border);
+}
+.status-spec {
+  color: var(--brand);
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+}
+.status-archive {
+  color: var(--soft);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.tool-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2rem;
+  margin: 0 0 1.45rem;
+}
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--brand);
+  border-radius: var(--radius-lg);
+  padding: 1.3rem 1.35rem 1.2rem;
+  box-shadow: var(--shadow);
+}
+.tool-card.tool-shipped { border-top-color: var(--green); }
+.tool-card.tool-progress { border-top-color: var(--slack); }
+.tool-card.tool-spec { border-top-color: var(--brand); }
+
+.tool-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: .7rem;
+}
+.tool-card-head h3 { margin: 0; font-size: 1.34rem; }
+.tool-card-head h3 code { color: var(--ink); font-size: .95em; }
+.tool-q {
+  margin: 0 0 .9rem;
+  font-size: .94rem;
+  line-height: 1.54;
+  color: var(--ink);
+}
+.tool-meta-line {
+  margin: auto 0 .85rem;
+  font: 500 .8rem/1.45 var(--mono);
+  color: var(--soft);
+}
+.tool-meta-line code { font-size: 1em; }
+.tool-card-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--line);
+  font-size: .88rem;
+  font-weight: 580;
+}
+
+.tool-stack {
+  display: grid;
+  gap: 1.5rem;
+}
+.tool-detail {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-top: 3.5px solid var(--brand);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.65rem 1.55rem;
+  box-shadow: var(--shadow);
+}
+.tool-detail.tool-shipped { border-top-color: var(--green); }
+.tool-detail.tool-progress { border-top-color: var(--slack); }
+.tool-detail.tool-spec { border-top-color: var(--brand); }
+
+.tool-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem 1.2rem;
+  margin-bottom: .95rem;
+}
+.tool-kicker {
+  font: 600 .74rem/1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--soft);
+  margin: 0 0 .25rem;
+}
+.tool-detail-head h3 { margin: 0; font-size: 1.38rem; }
+.tool-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+}
+.tool-question {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--link);
+  border-radius: var(--radius);
+  padding: .85rem 1.1rem;
+  margin: 0 0 1.2rem;
+  font-size: .98rem;
+  line-height: 1.52;
+  color: var(--ink);
+}
+.tool-detail.tool-shipped .tool-question { border-left-color: var(--green); }
+.tool-detail.tool-progress .tool-question { border-left-color: var(--slack); }
+.tool-detail.tool-spec .tool-question { border-left-color: var(--brand); }
+
+.tool-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 1.35rem;
+  align-items: start;
+}
+.tool-detail-copy { min-width: 0; font-size: .94rem; color: var(--soft); }
+.tool-detail-copy strong { color: var(--ink); }
+.tool-bullets { margin: .6rem 0 .85rem; padding-left: 1.2rem; }
+.tool-bullets li { margin-bottom: .45rem; line-height: 1.52; }
+.tool-note {
+  margin: .85rem 0 0;
+  padding-top: .75rem;
+  border-top: 1px dashed var(--line);
+  font-size: .88rem;
+  line-height: 1.5;
+  color: var(--soft);
+}
+.tool-detail-code { min-width: 0; }
+.tool-detail-code .quote { margin: 0; }
+
+/* 5-Step Human Workflow Timeline */
+.workflow-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  max-width: none;
+}
+.workflow-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem 1.2rem;
+  align-items: start;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brand);
+  border-radius: var(--radius-lg);
+  padding: 1.2rem 1.4rem;
+  box-shadow: var(--shadow);
+}
+.workflow-step.step-shipped { border-left-color: var(--green); }
+.workflow-step.step-progress { border-left-color: var(--slack); }
+.workflow-step.step-spec { border-left-color: var(--brand); }
+.workflow-step-num {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 .88rem/1 var(--mono);
+  background: var(--surface);
+  color: var(--brand);
+  border: 1.5px solid var(--brand-border);
+  margin-top: .1rem;
+}
+.workflow-step.step-shipped .workflow-step-num {
+  color: var(--green);
+  background: var(--green-soft);
+  border-color: var(--green-border);
+}
+.workflow-step.step-progress .workflow-step-num {
+  color: var(--slack);
+  background: var(--slack-soft);
+  border-color: var(--slack-border);
+}
+.workflow-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem 1rem;
+  margin-bottom: .45rem;
+}
+.workflow-step-head h3 { margin: 0; font-size: 1.18rem; }
+.workflow-step-body p { margin: 0; font-size: .95rem; line-height: 1.56; color: var(--soft); }
+.workflow-step-body strong { color: var(--ink); }
+
+.cheat-table td:nth-child(2) { white-space: nowrap; }
+.cheat-table td small { display: block; margin-top: .18rem; font-size: .8rem; }
+
 /* Responsive breakpoints */
 @media (max-width: 64rem) {
-  .pair, .compare, .flow-cards { grid-template-columns: minmax(0, 1fr); }
+  .pair, .compare, .flow-cards, .tool-strip, .tool-detail-grid { grid-template-columns: minmax(0, 1fr); }
   .story-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .story-tab { border-bottom: 1px solid var(--line); }
   .tour-stepper ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1416,7 +1636,23 @@ main > .rules { max-width: 54rem; }
   .story-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .story-panels { padding: 1.15rem 1rem 1rem; }
   .story-controls { padding: .8rem 1rem; }
-  .flow-card, .promise-card, .tiers-card, .standing-card, .claim { padding: 1.15rem 1.1rem; }
+  .flow-card, .promise-card, .tiers-card, .standing-card, .claim, .tool-card, .tool-detail, .workflow-step { padding: 1.15rem 1.1rem; }
+  .workflow-step { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .cheat-table thead, .toolchain-status-table thead { display: none; }
+  .cheat-table tr, .toolchain-status-table tr {
+    display: grid;
+    gap: .35rem;
+    padding: .9rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .cheat-table tbody tr:last-child, .toolchain-status-table tbody tr:last-child { border-bottom: 0; }
+  .cheat-table th, .cheat-table td, .toolchain-status-table th, .toolchain-status-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  .cheat-table td:nth-child(2) { font-size: .88rem; }
   .arch-frame { padding: .95rem; }
   .quote pre { font-size: .78rem; padding: .7rem 0; }
   .quote .line { padding: 0 .7rem; }

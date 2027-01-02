@@ -1,9 +1,238 @@
-{{define "notice"}}<aside class="notice" aria-label="About version 3.0">
-<span class="notice-tag">3.0 Spec · Pre-Code</span>
+{{define "notice"}}<aside class="notice" aria-label="About the 3.0 toolchain">
+<span class="notice-tag">3.0 Toolchain · Status</span>
 <div class="notice-body">
-<p><strong>tauten 3.0 is a design and checked specification — not yet built.</strong> Nothing to install yet. Every snippet and verdict below is quoted verbatim from a compiling sketch and runnable skeleton at commit <code>{{slice .Pins.Design.Commit 0 7}}</code>. <a href="/status/">Where 3.0 stands</a> · <a href="/2.x/">Install 2.x ({{.Pins.Release.Version}})</a></p>
+<p><strong><code>froe</code> is shipped, <code>assay</code> is in progress, and <code>tauten</code> 3.0 is a checked specification undergoing Step-0 measurements</strong> (not yet built). Every 3.0 snippet and verdict below is quoted verbatim from commit <code>{{slice .Pins.Design.Commit 0 7}}</code>. <a href="/toolchain/">How the 3 tools fit together</a> · <a href="/status/">Where 3.0 stands</a> · <a href="/2.x/">Install 2.x ({{.Pins.Release.Version}})</a></p>
 </div>
 </aside>{{end}}
+
+{{define "toolchain-cards"}}<div class="tool-strip">
+<article class="tool-card tool-shipped">
+<div class="tool-card-head">
+<h3><code>froe</code></h3>
+<span class="status-pill status-shipped">Shipped</span>
+</div>
+<p class="tool-q">“Should this feature live inside this tool or be its own tool? Are my verbs minimal? Do my tools’ JSONL seams actually match?”</p>
+<p class="tool-meta-line"><code>cleave</code> · <code>basis</code> · <code>ratchet</code> · <code>seam</code> · <code>check</code></p>
+<div class="tool-card-links">
+<a href="/toolchain/#froe">How to use it →</a>
+<a href="https://github.com/tauten-dev/froe">GitHub</a>
+</div>
+</article>
+<article class="tool-card tool-progress">
+<div class="tool-card-head">
+<h3><code>assay</code></h3>
+<span class="status-pill status-progress">In Progress</span>
+</div>
+<p class="tool-q">“Can my Alloy 6 checks actually fail when a rule breaks, or are they counterfeit or vacuous?”</p>
+<p class="tool-meta-line"><code>M1–M8</code> · <code>Breach_&lt;Check&gt;</code> · AST mutants</p>
+<div class="tool-card-links">
+<a href="/toolchain/#assay">How to use it →</a>
+<a href="https://github.com/tauten-dev/assay">GitHub</a>
+</div>
+</article>
+<article class="tool-card tool-spec">
+<div class="tool-card-head">
+<h3><code>tauten</code></h3>
+<span class="status-pill status-spec">3.0 Spec · Step 0</span>
+</div>
+<p class="tool-q">“Does the Rust code actually keep every promise without silently weakening yesterday’s baseline?”</p>
+<p class="tool-meta-line">Ring-0 kernel · hostile world · <code>10s → 60m</code></p>
+<div class="tool-card-links">
+<a href="/toolchain/#tauten">How to use it →</a>
+<a href="{{.Pins.Repository}}">GitHub</a>
+</div>
+</article>
+</div>{{end}}
+
+{{define "toolchain-pipeline"}}<figure class="arch-frame">
+<div class="arch-scroll">
+<svg class="arch-svg" viewBox="0 0 1040 316" role="img" aria-label="The tauten-dev 3.0 toolchain pipeline: froe.toml enters shipped froe for boundary, basis, ratchet, and seam checks; Alloy 6 models (.als) enter in-progress assay for M1 through M8 mutation and breach checks; pure Rust Ring-0 crates enter tauten 3.0 across four timed tiers against one linear baseline on main.">
+  <defs>
+    <marker id="tc-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5z" fill="var(--green)"/>
+    </marker>
+    <marker id="tc-slack" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5z" fill="var(--slack)"/>
+    </marker>
+    <marker id="tc-brand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5z" fill="var(--brand)"/>
+    </marker>
+    <marker id="tc-soft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5z" fill="var(--soft)"/>
+    </marker>
+  </defs>
+  <rect x="16" y="10" width="118" height="24" rx="12" fill="var(--surface)" stroke="var(--line-strong)"/>
+  <text x="75" y="25.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="var(--ink)">froe.toml</text>
+  <line x1="75" y1="34" x2="75" y2="41" stroke="var(--green)" stroke-width="1.6" marker-end="url(#tc-green)"/>
+  <rect x="844" y="10" width="180" height="24" rx="12" fill="var(--brand-soft)" stroke="var(--brand-border)"/>
+  <text x="934" y="25.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="var(--brand)">linear baseline on main</text>
+  <line x1="934" y1="44" x2="934" y2="37" stroke="var(--brand)" stroke-width="1.6" marker-end="url(#tc-brand)"/>
+  <rect x="16" y="44" width="288" height="176" rx="14" fill="var(--green-soft)" stroke="var(--green-border)" stroke-width="1.5"/>
+  <rect x="16" y="44" width="288" height="4" rx="2" fill="var(--green)"/>
+  <text x="32" y="75" class="mono" font-size="15" font-weight="700" fill="var(--green)">1. froe</text>
+  <rect x="214" y="58" width="74" height="22" rx="11" fill="var(--sheet)" stroke="var(--green-border)"/>
+  <text x="251" y="72.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="var(--green)">SHIPPED</text>
+  <text x="32" y="95" font-size="11.5" fill="var(--soft)">Boundary, basis &amp; seam gate</text>
+  <rect x="32" y="108" width="256" height="48" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="44" y="128" font-size="11.5" font-weight="550" fill="var(--ink)">“One tool or two? Minimal verbs?</text>
+  <text x="44" y="145" font-size="11.5" font-weight="550" fill="var(--ink)">Do our JSONL seams match?”</text>
+  <text x="32" y="178" class="mono" font-size="10" font-weight="600" fill="var(--green)">cleave · basis · ratchet · seam</text>
+  <text x="32" y="198" class="mono" font-size="9.8" fill="var(--soft)">Reads: froe.toml · golden JSONL</text>
+  <rect x="311" y="96" width="58" height="22" rx="11" fill="var(--surface)" stroke="var(--line-strong)"/>
+  <text x="340" y="110.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="var(--ink)">.als</text>
+  <line x1="306" y1="132" x2="370" y2="132" stroke="var(--green)" stroke-width="1.8" marker-end="url(#tc-green)"/>
+  <rect x="376" y="44" width="288" height="176" rx="14" fill="var(--slack-soft)" stroke="var(--slack-border)" stroke-width="1.5"/>
+  <rect x="376" y="44" width="288" height="4" rx="2" fill="var(--slack)"/>
+  <text x="392" y="75" class="mono" font-size="15" font-weight="700" fill="var(--slack)">2. assay</text>
+  <rect x="550" y="58" width="98" height="22" rx="11" fill="var(--sheet)" stroke="var(--slack-border)"/>
+  <text x="599" y="72.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="var(--slack)">IN PROGRESS</text>
+  <text x="392" y="95" font-size="11.5" fill="var(--soft)">Alloy 6 world-model referee</text>
+  <rect x="392" y="108" width="256" height="48" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="404" y="128" font-size="11.5" font-weight="550" fill="var(--ink)">“Can my Alloy checks actually fail</text>
+  <text x="404" y="145" font-size="11.5" font-weight="550" fill="var(--ink)">when a rule breaks, or are they fake?”</text>
+  <text x="392" y="178" class="mono" font-size="10" font-weight="600" fill="var(--slack)">M1–M8 · mutants · Breach_&lt;Check&gt;</text>
+  <text x="392" y="198" class="mono" font-size="9.8" fill="var(--soft)">Reads: model.als · model.toml</text>
+  <rect x="668" y="96" width="64" height="22" rx="11" fill="var(--surface)" stroke="var(--line-strong)"/>
+  <text x="700" y="110.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="var(--ink)">Rust</text>
+  <line x1="666" y1="132" x2="730" y2="132" stroke="var(--slack)" stroke-width="1.8" marker-end="url(#tc-slack)"/>
+  <rect x="736" y="44" width="288" height="176" rx="14" fill="var(--brand-soft)" stroke="var(--brand-border)" stroke-width="1.5"/>
+  <rect x="736" y="44" width="288" height="4" rx="2" fill="var(--brand)"/>
+  <text x="752" y="75" class="mono" font-size="15" font-weight="700" fill="var(--brand)">3. tauten</text>
+  <rect x="904" y="58" width="104" height="22" rx="11" fill="var(--sheet)" stroke="var(--brand-border)"/>
+  <text x="956" y="72.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="var(--brand)">3.0 · STEP 0</text>
+  <text x="752" y="95" font-size="11.5" fill="var(--soft)">Rust gate &amp; baseline ratchet</text>
+  <rect x="752" y="108" width="256" height="48" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
+  <text x="764" y="128" font-size="11.5" font-weight="550" fill="var(--ink)">“Does Rust keep every promise</text>
+  <text x="764" y="145" font-size="11.5" font-weight="550" fill="var(--ink)">without loosening main’s bar?”</text>
+  <text x="752" y="178" class="mono" font-size="10" font-weight="600" fill="var(--brand)">10s → 60s → 10m → 60m · main</text>
+  <text x="752" y="198" class="mono" font-size="9.8" fill="var(--soft)">Reads: Ring-0 · laws · crash world</text>
+  <line x1="160" y1="248" x2="160" y2="225" stroke="var(--soft)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#tc-soft)"/>
+  <line x1="520" y1="248" x2="520" y2="225" stroke="var(--soft)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#tc-soft)"/>
+  <line x1="880" y1="248" x2="880" y2="225" stroke="var(--soft)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#tc-soft)"/>
+  <rect x="16" y="250" width="496" height="52" rx="10" fill="var(--surface)" stroke="var(--line)"/>
+  <text x="34" y="271" class="mono" font-size="10.5" font-weight="700" fill="var(--brand)">ZERO-SCRAPING SEAMS</text>
+  <text x="34" y="289" font-size="11.5" fill="var(--soft)">Standalone CLIs · deterministic JSON/JSONL · exit 0 pass · 1 refuse · 2 error</text>
+  <rect x="528" y="250" width="496" height="52" rx="10" fill="var(--surface)" stroke="var(--line)"/>
+  <text x="546" y="271" class="mono" font-size="10.5" font-weight="700" fill="var(--link)">ADOPT ONLY WHAT YOU NEED</text>
+  <text x="546" y="289" font-size="11.5" fill="var(--soft)">Stateless tools skip Alloy; durable-state tools run all three gates</text>
+</svg>
+</div>
+<figcaption class="arch-caption">Three small, composable tools meet over plain manifests (<code>froe.toml</code>, <code>.als</code>, Rust crates). Each catches a different way AI-written software drifts before code reaches <code>main</code>.</figcaption>
+</figure>{{end}}
+
+{{define "toolchain-detail"}}<div class="tool-stack">
+
+<article class="tool-detail tool-shipped" id="froe">
+<div class="tool-detail-head">
+<div>
+<p class="tool-kicker">Tool 01 · Scope, Verbs &amp; Seams</p>
+<h3><code>froe</code> — Split tools cleanly along their natural grain</h3>
+</div>
+<div class="tool-head-actions">
+<span class="status-pill status-shipped">Shipped</span>
+<a class="btn btn-secondary btn-sm" href="https://github.com/tauten-dev/froe">tauten-dev/froe ↗</a>
+</div>
+</div>
+<p class="tool-question"><strong>What question does it answer?</strong> “Should this feature live inside this tool or be its own tool? Are my verbs minimal? Do my tools’ JSONL seams actually match?”</p>
+<div class="tool-detail-grid">
+<div class="tool-detail-copy">
+<p><strong>When do I run it?</strong> Before writing code — whenever you sketch a new tool in <code>froe.toml</code>, propose adding a verb or flag, or wire two Unix tools together over JSONL.</p>
+<ul class="tool-bullets">
+<li><code>froe cleave</code> — builds the crash-transaction graph of durable state and splits monoliths with disconnected crash zones (<code>FROE-C001</code>) or detachable satellite verbs (<code>FROE-C003</code>).</li>
+<li><code>froe basis</code> — catches redundant verbs derivable from simpler ones (<code>FROE-B001</code>), unobserved durable state, and dead flags.</li>
+<li><code>froe ratchet</code> — refuses net growth in entities, verbs, flags, or assumptions unless offset by a deletion or signed in <code>[[ratchet_acks]]</code>.</li>
+<li><code>froe seam</code> — typechecks producer-to-consumer JSONL schemas across a whole suite of tools and verifies golden JSONL fixtures.</li>
+<li><code>froe check</code> &amp; <code>froe snapshot</code> — runs all enabled gates in one deterministic pass, or saves a JSON baseline snapshot.</li>
+</ul>
+<p class="tool-note">Pure Rust, zero durable state of its own, deterministic <code>--json</code> / <code>--jsonl</code> output, exit codes <code>0</code> (pass), <code>1</code> (refuse), <code>2</code> (parse/usage error).</p>
+</div>
+<div class="tool-detail-code">
+{{cmd "bash" "froe · Shipped" "github.com/tauten-dev/froe" "https://github.com/tauten-dev/froe" "ok" `# 1. Run cleave + basis on a manifest
+froe check froe.toml
+
+# 2. Test whether a feature belongs or splits out
+froe cleave candidate.froe.toml
+froe ratchet candidate.froe.toml \
+  --baseline baseline.froe.toml
+
+# 3. Typecheck org-wide JSONL seams + fixtures
+froe seam suite/ --fixtures suite/fixtures --jsonl
+
+# 4. Save a baseline snapshot for future ratchets
+froe snapshot froe.toml > baseline.snapshot.json`}}
+</div>
+</div>
+</article>
+
+<article class="tool-detail tool-progress" id="assay">
+<div class="tool-detail-head">
+<div>
+<p class="tool-kicker">Tool 02 · Alloy 6 World-Model Referee</p>
+<h3><code>assay</code> — Test whether your Alloy checks can actually fail</h3>
+</div>
+<div class="tool-head-actions">
+<span class="status-pill status-progress">In Progress</span>
+<a class="btn btn-secondary btn-sm" href="https://github.com/tauten-dev/assay">tauten-dev/assay ↗</a>
+</div>
+</div>
+<p class="tool-question"><strong>What question does it answer?</strong> “Can my Alloy checks actually fail when a rule breaks, or are they counterfeit or vacuous?”</p>
+<div class="tool-detail-grid">
+<div class="tool-detail-copy">
+<p><strong>When do I run it?</strong> Right after writing or editing an Alloy 6 crash/concurrency model (<code>.als</code>) — before trusting a green <code>check</code> and starting the Rust implementation.</p>
+<ul class="tool-bullets">
+<li><strong>Witness &amp; <code>Breach_&lt;Check&gt;</code> (<code>M1</code>)</strong> — proves the interesting scenario is reachable and that switching off the protection mechanism actually triggers a counterexample.</li>
+<li><strong>Check-killing AST mutants (<code>M2</code>)</strong> — mutates clauses in your model and verifies that your checks notice the damage.</li>
+<li><strong>Scope margins &amp; coverage (<code>M3</code>–<code>M6</code>)</strong> — checks that scopes allow one extra actor move, ties charter promises to real <code>check</code> commands, and verifies seam alignment.</li>
+<li><strong>Waiver bans &amp; blind review (<code>M7</code>–<code>M8</code>)</strong> — blocks silent waivers and strips comments so a human reads the real Alloy logic, not flattering prose.</li>
+</ul>
+<p class="tool-note">Standalone pure-Rust successor to <code>tools/alloy-referee</code> (pure kernel &amp; manifest codecs built; CLI runner wiring in progress). Stateless tools skip this step completely.</p>
+</div>
+<div class="tool-detail-code">
+{{cmd "bash" "assay · In Progress" "github.com/tauten-dev/assay" "https://github.com/tauten-dev/assay" "warn" `# Target standalone Rust CLI (in progress)
+assay check world.als \
+  --manifest model.toml --out out/
+assay strip world.als
+
+# Reference referee today (tauten/tools/alloy-referee)
+python3 referee.py world.als --out out/`}}
+</div>
+</div>
+</article>
+
+<article class="tool-detail tool-spec" id="tauten">
+<div class="tool-detail-head">
+<div>
+<p class="tool-kicker">Tool 03 · Rust Verification Gate &amp; Ratchet</p>
+<h3><code>tauten</code> — Keep Rust code honest against yesterday’s baseline</h3>
+</div>
+<div class="tool-head-actions">
+<span class="status-pill status-spec">3.0 Spec · Step-0 Measuring</span>
+<a class="btn btn-secondary btn-sm" href="{{.Pins.Repository}}">tauten-dev/tauten ↗</a>
+</div>
+</div>
+<p class="tool-question"><strong>What question does it answer?</strong> “Does the Rust code actually keep every promise without silently weakening yesterday’s baseline?”</p>
+<div class="tool-detail-grid">
+<div class="tool-detail-copy">
+<p><strong>When do I run it?</strong> Continuously while coding in Rust — on every save, every commit, every merge, and on a clean checkout before advancing <code>main</code>.</p>
+<ul class="tool-bullets">
+<li><strong>Pure Ring-0 kernel &amp; compiler-resolved rules</strong> — keeps business decisions and state transitions free of raw I/O; refuses unresolvable code at compile time.</li>
+<li><strong>Hostile-world crash replay</strong> — runs your pure state machine against partial writes, kills, power loss, and concurrent processes, then replays traces on the real binary.</li>
+<li><strong>Verus &amp; Lean proofs across four timed tiers</strong> — escalates from <code>10 s</code> (build) → <code>60 s</code> (test) → <code>10 m</code> (merge) → <code>60 m</code> (clean qualify).</li>
+<li><strong>One linear baseline on <code>main</code></strong> — counts every weakened promise (<code>count &gt; 0</code>) so an agent can never go green by quietly deleting a law or test.</li>
+</ul>
+<p class="tool-note">3.0 is currently running Step-0 real-code measurements before building the tiny core. See the <a href="/example/">4-flow tour</a> or <a href="/2.x/">archived 2.x release</a>.</p>
+</div>
+<div class="tool-detail-code">
+{{cmd "bash" "tauten · 3.0 Spec" "github.com/tauten-dev/tauten" "https://github.com/tauten-dev/tauten" "" `# Four timed tiers (3.0 spec, not yet built)
+tauten build    # tier a (10s) · compiler facts
+tauten test     # tier b (60s) · cases + 1+1 world
+tauten merge    # tier c (10m) · proofs + replay
+tauten qualify  # tier d (60m) · clean vs main`}}
+</div>
+</div>
+</article>
+
+</div>{{end}}
 
 {{define "arch-loop"}}<figure class="arch-frame">
 <div class="arch-scroll">
@@ -291,7 +520,7 @@
 </figure>{{end}}
 
 {{define "steps"}}<ol class="build">
-<li class="done"><h3>0 Foundation</h3><p>The design and its checked specification. Merged as a candidate, and waiting for the owner.</p></li>
+<li class="done"><h3>0 Foundation &amp; Step-0</h3><p>Checked 3.0 spec after three outside reviews, simplified to one linear baseline on <code>main</code>. Real-code Step-0 measurements are running before building the tiny 3.0 core.</p></li>
 <li><h3>1 <a href="https://github.com/tauten-dev/tauten/milestone/47">Verdict</a></h3><p>The one function that says green, whole, and the thinnest version of every other crate that two claims need.</p></li>
 <li><h3>2 <a href="https://github.com/tauten-dev/tauten/milestone/48">Reader</a></h3><p>Facts from inside the compiler, effects, and the rules over them. <code>cargo check</code> begins to fail. Tier a.</p></li>
 <li><h3>3 <a href="https://github.com/tauten-dev/tauten/milestone/49">Constructs</a></h3><p>The library that a product writes with.</p></li>

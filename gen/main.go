@@ -223,6 +223,7 @@ func (s *Site) pages() ([]Page, error) {
 	var pages []Page
 	for _, file := range []string{
 		"index.md",
+		"toolchain.md",
 		"example.md",
 		"example/decisions.md",
 		"example/constructs.md",
@@ -335,7 +336,9 @@ func build(coreDir, out string) error {
 	if s.ThemeVer, err = digest("assets/theme.js"); err != nil {
 		return err
 	}
-	if s.views, err = template.ParseGlob("templates/*.html"); err != nil {
+	if s.views, err = template.New("").Funcs(template.FuncMap{
+		"cmd": renderSnippet,
+	}).ParseGlob("templates/*.html"); err != nil {
 		return err
 	}
 	pages, err := s.pages()

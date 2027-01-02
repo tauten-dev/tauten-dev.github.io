@@ -34,6 +34,7 @@
 <a class="brand" href="/">{{template "mark"}}<span>tauten</span><span class="brand-pill">3.0 design</span></a>
 <div class="top-right">
 <nav aria-label="Main"><ul>
+<li><a href="/toolchain/"{{if eq .Section "toolchain"}} aria-current="page"{{end}}>Toolchain</a></li>
 <li><a href="/example/"{{if eq .Section "example"}} aria-current="page"{{end}}>Tour</a></li>
 <li><a href="/tiers/"{{if eq .Section "tiers"}} aria-current="page"{{end}}>Tiers</a></li>
 <li><a href="/parts/"{{if eq .Section "parts"}} aria-current="page"{{end}}>Parts</a></li>
@@ -51,11 +52,12 @@
 <footer class="site-footer">
 <div class="footer-about">
 <h2>tauten</h2>
-<p>{{if .Design}}This page describes the 3.0 design at commit <a href="{{.Site.Design "docs/architecture/3.0.md"}}"><code>{{slice .Site.Pins.Design.Commit 0 7}}</code></a>. Every code snippet and tool verdict is quoted verbatim from a file there.{{else}}The last release is <code>{{.Site.Pins.Release.Version}}</code>. Version 3.0 is <a href="/status/">a design that is not built yet</a>.{{end}}</p>
+<p>{{if eq .Section "toolchain"}}The <code>tauten-dev</code> 3.0 toolchain pairs shipped <a href="https://github.com/tauten-dev/froe"><code>froe</code></a>, in-progress <a href="https://github.com/tauten-dev/assay"><code>assay</code></a>, and the 3.0 <code>tauten</code> design at commit <a href="{{.Site.Design "docs/architecture/3.0.md"}}"><code>{{slice .Site.Pins.Design.Commit 0 7}}</code></a>.{{else if .Design}}This page describes the 3.0 design at commit <a href="{{.Site.Design "docs/architecture/3.0.md"}}"><code>{{slice .Site.Pins.Design.Commit 0 7}}</code></a>. Every code snippet and tool verdict is quoted verbatim from a file there.{{else}}The last release is <code>{{.Site.Pins.Release.Version}}</code>. Version 3.0 is <a href="/status/">a design that is not built yet</a>.{{end}}</p>
 </div>
 <div>
 <h2>Guided tour</h2>
 <ul>
+<li><a href="/toolchain/">3.0 Toolchain guide</a></li>
 <li><a href="/example/">Tour overview</a></li>
 <li><a href="/example/decisions/">1 · Decisions &amp; laws</a></li>
 <li><a href="/example/constructs/">2 · Constructs</a></li>
@@ -73,11 +75,12 @@
 </ul>
 </div>
 <div>
-<h2>Project</h2>
+<h2>Repositories</h2>
 <ul>
-<li><a href="{{.Site.Pins.Repository}}">GitHub</a></li>
+<li><a href="https://github.com/tauten-dev/froe">froe (Shipped)</a></li>
+<li><a href="https://github.com/tauten-dev/assay">assay (In progress)</a></li>
+<li><a href="{{.Site.Pins.Repository}}">tauten (3.0 spec)</a></li>
 <li><a href="{{.Site.Pins.Repository}}/issues/435">State of 3.0</a></li>
-<li><a href="{{.Site.Pins.Repository}}/issues">Issues</a></li>
 <li><a href="/rules/">2.x rules</a></li>
 </ul>
 </div>
