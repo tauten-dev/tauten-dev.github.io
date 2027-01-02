@@ -1,0 +1,11 @@
+# The two commits of tauten-dev/tauten that this site is built from.
+# After changing one, run the build: it fails at every quoted example that is no longer in its file.
+repository = "https://github.com/tauten-dev/tauten"
+site = "https://tauten.dev"
+
+[design]                # everything about 3.0
+commit = "c21217ca84f03cbedfe38d283670479e86feb57e"
+
+[release]               # the 2.x reference
+version = "2.11.1"
+commit = "1552c0a060721471f6bd015bff2b6a7337a78fc9"

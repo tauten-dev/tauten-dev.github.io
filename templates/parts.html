@@ -1,0 +1,205 @@
+{{define "notice"}}<aside class="notice" aria-label="About this version">
+<p><strong>tauten 3.0 is a design. It is not built, and there is nothing to install.</strong></p>
+<p>Its owner has not accepted the design yet. The code on these pages comes from a sketch that compiles, and the tool's answers come from a skeleton that runs. <a href="/status/">Where it stands</a>. The last release is {{.Pins.Release.Version}}, in the <a href="/2.x/">2.x reference</a>.</p>
+</aside>{{end}}
+
+{{define "runs"}}<ol class="runs">
+{{- range $i, $r := .Runs}}
+<li class="{{$r.Colour}}{{if gt $r.Count 0}} loose{{end}}">
+{{- if gt $r.Count 0}}<svg class="sag" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1L50 58L100 1"/></svg>{{end}}
+<a href="/example/#{{if eq $i 0}}run-1{{else if eq $i 1}}run-2{{else if eq $i 2}}run-3{{else if lt $i 6}}run-6{{else if eq $i 6}}run-7{{else}}run-8{{end}}">
+<span class="bead" aria-hidden="true"></span>
+<span class="what">{{$r.What}}</span>
+<span class="answer"><span class="v {{$r.Colour}}">{{$r.Colour}}</span> at {{$r.Command}}{{if ge $r.Count 0}}, <span class="{{if gt $r.Count 0}}n{{end}}">count {{$r.Count}}</span>{{end}}</span>
+</a></li>
+{{- end}}
+</ol>{{end}}
+
+{{define "tiers"}}<div class="tiers">
+<div class="axis" aria-hidden="true"><span style="--at:0%">1 s</span><span style="--at:28.1%">10 s</span><span style="--at:50%">1 min</span><span style="--at:78.1%">10 min</span><span style="--at:100%">1 h</span></div>
+<section>
+<h3><b>a</b> Build</h3>
+<div class="bar" style="--to:28.1%"><span>10 s</span></div>
+<p class="when">After every edit, inside the compiler</p>
+<p>Effects, constructs and everything else that can be read from the code. Each law and case that is owed has to be there. No engine runs.</p>
+</section>
+<section>
+<h3><b>b</b> Test</h3>
+<div class="bar" style="--to:50%"><span>60 s</span></div>
+<p class="when">Every test run and every commit</p>
+<p>Laws on inputs that are drawn, and every case. The world is explored over a command, a crash, any command and a crash. The verifier starts here, so that an author hears from it early.</p>
+</section>
+<section>
+<h3><b>c</b> Merge</h3>
+<div class="bar" style="--to:78.1%"><span>10 min</span></div>
+<p class="when">Before a merge</p>
+<p>A function that decides is shown right for all inputs. The world is explored further, and a few of the explored runs are replayed on the built program.</p>
+</section>
+<section>
+<h3><b>d</b> Qualification</h3>
+<div class="bar" style="--to:100%"><span>60 min</span></div>
+<p class="when">On the build server, for a release</p>
+<p>Everything again from nothing, with no record of an earlier run. Fresh draws, the full bound and every replay. Only a green run here can become a release.</p>
+</section>
+</div>
+<p class="fine">Budgets on a logarithmic scale. They are limits that the design sets, and no tool has been measured against them.</p>{{end}}
+
+{{define "map-part"}}<a class="part" href="{{.URL}}"><b>{{.N}}</b> <span>{{.Name}}</span><small>{{.Line}}</small></a>{{end}}
+
+{{define "map"}}<div class="map">
+<p class="frame-name">{{template "map-part" .Part 11}}</p>
+<div class="time">{{template "map-part" .Part 12}}<ol aria-label="The tiers"><li>a</li><li>b</li><li>c</li><li>d</li></ol></div>
+<div class="flow">
+<div class="lane"><p>What is there</p>{{template "map-part" .Part 1}}</div>
+<div class="lane"><p>What is owed</p>{{template "map-part" .Part 10}}</div>
+<div class="lane four"><p>What is claimed and shown</p>{{template "map-part" .Part 2}}{{template "map-part" .Part 3}}{{template "map-part" .Part 4}}{{template "map-part" .Part 5}}</div>
+<div class="lane"><p>What it comes to</p>{{template "map-part" .Part 6}}</div>
+<div class="lane"><p>What got looser</p>{{template "map-part" .Part 7}}</div>
+</div>
+<div class="beside">{{template "map-part" .Part 8}}</div>
+<div class="ground">{{template "map-part" .Part 9}}</div>
+</div>{{end}}
+
+
+{{define "standing"}}<div class="standing">
+<div class="certainty" aria-hidden="true">{{range .Statuses}}<i class="{{.}}" style="--share:{{$.Share ($.Total .) $.Standing}}"></i>{{end}}</div>
+<dl>{{range .Statuses}}<div><dt><i class="{{.}}" aria-hidden="true"></i>{{.}}</dt><dd>{{$.Total .}}</dd></div>{{end}}</dl>
+</div>{{end}}
+
+{{define "parts-table"}}<div class="scroll" tabindex="0" role="region" aria-label="The parts and their statements">
+<table class="parts-table">
+<thead><tr><th scope="col">Part</th><th scope="col" class="wide">What it is for</th>{{range .Statuses}}<th scope="col" class="num">{{.}}</th>{{end}}</tr></thead>
+<tbody>
+{{- range .Parts}}{{$p := .}}
+<tr><th scope="row">{{if .N}}<a href="{{.URL}}">{{.N}} {{.Name}}</a>{{else}}<a href="{{$.Design .Wiki}}">{{.N}} {{.Name}}</a>{{end}}</th><td class="wide">{{.Line}}</td>{{range $.Statuses}}<td class="num">{{with $p.Count .}}{{.}}{{else}}<span class="zero">0</span>{{end}}</td>{{end}}</tr>
+{{- end}}
+</tbody></table></div>{{end}}
+
+{{define "claim"}}<div class="claim">
+<div class="heads" aria-hidden="true"><span></span><span>The qualified commit</span><span>The law changed with the function</span></div>
+<ol>
+{{- range .Stages}}
+<li><div class="stage"><h3>{{.Name}}</h3><p>
+{{- if eq .Name "facts"}}What the compiler saw of the function and the statements about it.
+{{- else if eq .Name "obligation"}}What is owed at this tier, worked out from the facts.
+{{- else if eq .Name "plan"}}The jobs that have to come to an end, fixed before any engine starts.
+{{- else if eq .Name "key"}}A hash of everything that an engine's answer may depend on.
+{{- else if eq .Name "record"}}What each engine reported, admitted only if it fits a job of this run.
+{{- else if eq .Name "verdict"}}The one function that gives a colour.
+{{- else if eq .Name "ledger"}}What earlier runs on the server did not see met.
+{{- else if eq .Name "manifest"}}All that was promised and shown, written down.
+{{- else if eq .Name "comparison"}}The manifest against that of the base, entry by entry.
+{{- else if eq .Name "end"}}What the program tells whoever started it.
+{{- end}}</p></div>
+<div class="seen"><span class="who">Qualified commit: </span>{{.Kept}}</div>
+<div class="seen{{if ne .Kept .Changed}} other{{end}}"><span class="who">Changed law: </span>{{.Changed}}</div></li>
+{{- end}}
+</ol></div>{{end}}
+
+{{define "server"}}<figure class="drawing">
+<svg viewBox="0 20 760 285" role="img" aria-labelledby="server-title server-text">
+<title id="server-title">The states of a run on the server</title>
+<desc id="server-text">A run starts as running and admits records. It completes as passed or failed, or it is stopped. Only a run that passed can be published, and nothing leads back.</desc>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="tip" d="M0 0L10 5L0 10Z"/></marker></defs>
+<g class="edges">
+<path d="M10 165H66" marker-end="url(#tip)"/>
+<path d="M216 148L342 72" marker-end="url(#tip)"/>
+<path d="M216 165H342" marker-end="url(#tip)"/>
+<path d="M216 182L342 258" marker-end="url(#tip)"/>
+<path d="M492 60H596" marker-end="url(#tip)"/>
+<path d="M112 138C96 84 172 84 158 138" marker-end="url(#tip)"/>
+</g>
+<g class="states">
+<rect x="70" y="140" width="146" height="50" rx="25"/><text x="143" y="172">running</text>
+<rect x="346" y="35" width="146" height="50" rx="4"/><text x="419" y="67" class="t-green">passed</text>
+<rect x="346" y="140" width="146" height="50" rx="4"/><text x="419" y="172" class="t-red">failed</text>
+<rect x="346" y="245" width="146" height="50" rx="4"/><text x="419" y="277">stopped</text>
+<rect x="600" y="35" width="150" height="50" rx="4" class="last"/><text x="675" y="67">published</text>
+</g>
+<g class="names">
+<text x="120" y="82">admit a record</text>
+<text x="318" y="122">complete</text>
+<text x="262" y="250" text-anchor="end">stop</text>
+<text x="545" y="46">publish</text>
+<text x="675" y="112">is a release</text>
+</g>
+</svg>
+<figcaption>Every way a run can go. What is not drawn is not allowed, and changes nothing.</figcaption>
+</figure>{{end}}
+
+{{define "steps"}}<ol class="build">
+<li class="done"><h3>0 Foundation</h3><p>The design and its checked specification. Merged as a candidate, and waiting for the owner.</p></li>
+<li><h3>1 <a href="https://github.com/tauten-dev/tauten/milestone/47">Verdict</a></h3><p>The one function that says green, whole, and the thinnest version of every other crate that two claims need.</p></li>
+<li><h3>2 <a href="https://github.com/tauten-dev/tauten/milestone/48">Reader</a></h3><p>Facts from inside the compiler, effects, and the rules over them. <code>cargo check</code> begins to fail. Tier a.</p></li>
+<li><h3>3 <a href="https://github.com/tauten-dev/tauten/milestone/49">Constructs</a></h3><p>The library that a product writes with.</p></li>
+<li><h3>4 <a href="https://github.com/tauten-dev/tauten/milestone/50">Laws</a></h3><p>The sampler, the verifier and the proof kernel, each behind an adapter. Tier b.</p></li>
+<li><h3>5 <a href="https://github.com/tauten-dev/tauten/milestone/51">World</a></h3><p>The models, the explorer, and replay on the built program. Tier c.</p></li>
+<li><h3>6 <a href="https://github.com/tauten-dev/tauten/milestone/52">Ratchet</a></h3><p>The manifest, the comparison and the server. Tier d, and the first releases.</p></li>
+<li><h3>7 <a href="https://github.com/tauten-dev/tauten/milestone/53">Kits and first products</a></h3><p>What products share, and the first ones built on 3.0.</p></li>
+</ol>{{end}}
+
+{{define "part"}}{{$p := .Part}}{{$s := .Site}}<div class="hero">
+<p class="crumb"><a href="/parts/">The twelve parts</a></p>
+<h1>{{$p.N}} {{$p.Name}}</h1>
+<p>{{$p.Line}}</p>
+</div>
+{{template "notice" $s}}
+{{.Lead}}
+{{with $s.Says $p "If the author does not use it"}}<h2 id="unused">If you do not use it</h2>
+<div class="says">{{.}}</div>{{end}}
+<h2 id="limits">{{with $s.Says $p "Limits"}}Limits</h2>
+<div class="says">{{.}}</div>{{else}}{{with $s.Says $p "Limits: what cannot be forced"}}What cannot be forced</h2>
+<div class="says">{{.}}</div>{{else}}Limits</h2>
+<p>The page on <a href="{{$s.Design $p.Wiki}}">the mathematics</a> ends with what this part does not show.</p>{{end}}{{end}}
+<h2 id="statements">What is known</h2>
+<div class="standing">
+<div class="certainty" aria-hidden="true">{{range $s.Statuses}}<i class="{{.}}" style="--share:{{$s.Share ($p.Count .) $p.Standing}}"></i>{{end}}</div>
+<dl>{{range $s.Statuses}}<div><dt><i class="{{.}}" aria-hidden="true"></i>{{.}}</dt><dd>{{$p.Count .}}</dd></div>{{end}}</dl>
+</div>
+{{with $p.Count "refuted"}}<p>{{.}} earlier {{if eq . 1}}wording was{{else}}wordings were{{end}} refuted, and the {{if eq . 1}}counterexample stays as a test{{else}}counterexamples stay as tests{{end}}.</p>{{end}}
+<h3 id="open">Open</h3>
+<p>Each of these rows says what would settle it. The numbers in front are sections of the mathematics.</p>
+<dl class="statements">{{range $p.With "open"}}<div><dt>{{.Label}}</dt><dd>{{$s.Inline .Text}}</dd></div>{{end}}</dl>
+{{range $status := $s.Statuses}}{{if ne $status "open"}}{{with $p.With $status}}<details><summary>{{len .}} {{$status}}</summary>
+<dl class="statements">{{range .}}<div><dt>{{.Label}}</dt><dd>{{$s.Inline .Text}}</dd></div>{{end}}</dl></details>
+{{end}}{{end}}{{end}}
+<h2 id="sources">Read on</h2>
+<ul>
+<li><a href="{{$s.Design $p.Doc}}">How it will be built</a>, what it costs, and how it is tried against planted faults</li>
+<li><a href="{{$s.Design $p.Wiki}}">The mathematics</a>, with every definition and its proof</li>
+<li><a href="{{$s.Design $p.Status}}">The status of each statement</a>, with what shows it</li>
+</ul>
+<nav class="next" aria-label="Neighbouring parts">{{with .Before}}<a href="{{.URL}}" rel="prev"><small>Before</small>{{.N}} {{.Name}}</a>{{end}}{{with .After}}<a href="{{.URL}}" rel="next"><small>After</small>{{.N}} {{.Name}}</a>{{end}}</nav>
+{{end}}
+
+{{define "rules"}}<div class="hero">
+<p class="crumb"><a href="/2.x/">2.x reference</a></p>
+<h1>Rules of tauten 2.x</h1>
+<p>The {{len .Rules}} rules in the table of the released tool, {{.Pins.Release.Version}}. 2.x gets no further work.</p>
+</div>
+{{range .Families}}<h2>{{.Name}}</h2>
+<ul class="rules">{{range .Rules}}<li><a href="{{.URL}}"><code>{{.ID}}</code> {{.Title}}</a> <small>{{.Severity}}, {{.BasisName}}</small></li>{{end}}</ul>
+{{end}}
+<h2 id="basis">What the basis means</h2>
+<dl class="statements">
+<div><dt>Proved (under assumptions)</dt><dd>decided by a function that is proved in Lean, over facts that the compiler resolved</dd></div>
+<div><dt>Compiler MIR</dt><dd>decided directly over the compiler's typed form of the program</dd></div>
+<div><dt>Heuristic</dt><dd>a warning at a threshold, which never blocks</dd></div>
+</dl>
+<p>The source is <a href="{{.Release "rules.toml"}}">rules.toml</a>, and the long descriptions are in <a href="{{.Release "docs/RULES.md"}}">RULES.md</a>. The code of 2.x also reports <code>TAU-E003</code>, <code>TAU-M004</code> and <code>TAU-M005</code>, which are missing from that table.</p>
+{{end}}
+
+{{define "rule"}}{{$r := .Rule}}{{$s := .Site}}<div class="hero rule">
+<p class="crumb"><a href="/rules/">2.x reference, rules</a></p>
+<h1><code>{{$r.ID}}</code> {{$r.Title}}</h1>
+<p>{{$r.Summary}}</p>
+</div>
+<dl class="facts"><div><dt>Severity</dt><dd>{{$r.Severity}}</dd></div><div><dt>Claim basis</dt><dd>{{$r.BasisName}}</dd></div><div><dt>Family</dt><dd>{{$r.Family}}</dd></div><div><dt>Release</dt><dd>{{$s.Pins.Release.Version}}</dd></div></dl>
+<h2>Claim basis</h2>
+{{if eq $r.Basis "heuristic"}}<p>Advisory threshold warning (never blocks CI by itself). Reports strongly connected module cycles and smallest breaking edges.</p>
+{{- else if eq $r.Basis "compiler-mir"}}<p>Decided directly over <code>rustc</code>’s typed MIR, HIR, <code>param_env</code> bounds, and <code>CoroutineLayout</code> inside your workspace crates. Shrink-only ratchets on <code>TAU-S050</code>, <code>TAU-P002</code>, <code>TAU-C001..C004</code>, and <code>TAU-U004</code> delegate admission to Lean-proved <code>ratchet_check</code>.</p>
+{{- else}}<p>Decided by the Lean-proved <code>tauten-analyzer-kernel</code> over compiler-resolved MIR facts. End-to-end verdicts trust <code>tauten-driver</code>’s MIR extraction and effect catalog (<a href="/2.x/#proofs">trust boundary</a>).</p>{{end}}
+<h2>Source of record</h2>
+<p>Defined in <a href="{{$s.Release "rules.toml"}}"><code>rules.toml</code></a> and documented in <a href="{{$s.Release "docs/RULES.md"}}"><code>docs/RULES.md</code></a>. See <a href="/2.x/#proofs">what the proofs rest on</a>.</p>
+<nav class="next" aria-label="Neighbouring rules">{{with .Before}}<a href="{{.URL}}" rel="prev"><small>Before</small>{{.ID}}</a>{{end}}{{with .After}}<a href="{{.URL}}" rel="next"><small>After</small>{{.ID}}</a>{{end}}</nav>
+{{end}}

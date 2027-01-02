@@ -1,7 +1,0 @@
-# core: 01bc4d373eb32aeb1031e4874166f408210ef773
-# cmd: cargo tauten baseline --output tauten-baseline.json
-# cwd: website/scratch/ratchet
-# exit: 0
-# note: src/lib.rs is step1.rs: one unwrap
-# ---
-tauten: baseline tauten-baseline.json accepts 2 finding(s)
