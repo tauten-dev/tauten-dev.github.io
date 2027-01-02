@@ -1,16 +1,50 @@
-{{define "notice"}}<aside class="notice" aria-label="About this version">
-<p><strong>tauten 3.0 is a design. It is not built, and there is nothing to install.</strong></p>
-<p>Its owner has not accepted the design yet. The code on these pages comes from a sketch that compiles, and the tool's answers come from a skeleton that runs. <a href="/status/">Where it stands</a>. The last release is {{.Pins.Release.Version}}, in the <a href="/2.x/">2.x reference</a>.</p>
+{{define "notice"}}<aside class="notice" aria-label="About version 3.0">
+<span class="notice-tag">3.0 Design · Spec</span>
+<div class="notice-body">
+<p><strong>tauten 3.0 is a design and checked specification — not yet built.</strong> Nothing to install yet. Every snippet and verdict below is quoted verbatim from a compiling sketch and runnable skeleton at commit <code>{{slice .Pins.Design.Commit 0 7}}</code>. <a href="/status/">Where 3.0 stands</a> · <a href="/2.x/">Install 2.x ({{.Pins.Release.Version}})</a></p>
+</div>
 </aside>{{end}}
+
+{{define "tour-cards"}}<div class="flow-cards">
+{{- range .Flows}}
+<a class="flow-card" href="{{.URL}}">
+<div class="flow-card-head"><span class="flow-num">Flow {{.N}}</span><span class="flow-arrow" aria-hidden="true">→</span></div>
+<h3>{{.Title}}</h3>
+<p class="flow-summary">{{.Summary}}</p>
+<dl class="flow-meta">
+<div><dt>What is tested</dt><dd>{{.Tries}}</dd></div>
+<div><dt>What tauten does</dt><dd>{{.Outcome}}</dd></div>
+</dl>
+</a>
+{{- end}}
+</div>{{end}}
+
+{{define "tour-nav"}}<nav class="tour-stepper" aria-label="Guided tour flows">
+<ol>
+{{- range .Site.Flows}}
+<li{{if eq .N $.Active}} class="active"{{end}}>
+<a href="{{.URL}}"{{if eq .N $.Active}} aria-current="page"{{end}}>
+<span class="step-idx">{{.N}}</span>
+<span class="step-label">{{.Short}}</span>
+</a>
+</li>
+{{- end}}
+</ol>
+</nav>{{end}}
+
+{{define "tour-pager"}}<nav class="next tour-pager" aria-label="Next and previous flows">
+{{- with .Before}}<a href="{{.URL}}" rel="prev"><small>Previous · Flow {{.N}}</small>{{.Title}}</a>{{else}}<a href="/example/" rel="prev"><small>Back to</small>Tour overview</a>{{end}}
+{{- with .After}}<a href="{{.URL}}" rel="next"><small>Next · Flow {{.N}}</small>{{.Title}}</a>{{else}}<a href="/tiers/" rel="next"><small>Continue to</small>The four tiers</a>{{end}}
+</nav>{{end}}
 
 {{define "runs"}}<ol class="runs">
 {{- range $i, $r := .Runs}}
 <li class="{{$r.Colour}}{{if gt $r.Count 0}} loose{{end}}">
 {{- if gt $r.Count 0}}<svg class="sag" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1L50 58L100 1"/></svg>{{end}}
-<a href="/example/#{{if eq $i 0}}run-1{{else if eq $i 1}}run-2{{else if eq $i 2}}run-3{{else if lt $i 6}}run-6{{else if eq $i 6}}run-7{{else}}run-8{{end}}">
+<a href="{{if eq $i 0}}/example/decisions/#run-1{{else if eq $i 1}}/example/decisions/#run-2{{else if eq $i 2}}/example/decisions/#run-3{{else if lt $i 6}}/example/release/#run-6{{else if eq $i 6}}/example/release/#run-7{{else}}/example/release/#run-8{{end}}">
 <span class="bead" aria-hidden="true"></span>
 <span class="what">{{$r.What}}</span>
-<span class="answer"><span class="v {{$r.Colour}}">{{$r.Colour}}</span> at {{$r.Command}}{{if ge $r.Count 0}}, <span class="{{if gt $r.Count 0}}n{{end}}">count {{$r.Count}}</span>{{end}}</span>
+<span class="answer"><span class="v {{$r.Colour}}">{{$r.Colour}}</span> at <code>{{$r.Command}}</code>{{if ge $r.Count 0}}, <span class="{{if gt $r.Count 0}}n{{end}}">count {{$r.Count}}</span>{{end}}</span>
 </a></li>
 {{- end}}
 </ol>{{end}}
@@ -76,7 +110,7 @@
 </tbody></table></div>{{end}}
 
 {{define "claim"}}<div class="claim">
-<div class="heads" aria-hidden="true"><span></span><span>The qualified commit</span><span>The law changed with the function</span></div>
+<div class="heads" aria-hidden="true"><span>Stage</span><span>Qualified commit</span><span>Changed law with function</span></div>
 <ol>
 {{- range .Stages}}
 <li><div class="stage"><h3>{{.Name}}</h3><p>
@@ -111,10 +145,10 @@
 </g>
 <g class="states">
 <rect x="70" y="140" width="146" height="50" rx="25"/><text x="143" y="172">running</text>
-<rect x="346" y="35" width="146" height="50" rx="4"/><text x="419" y="67" class="t-green">passed</text>
-<rect x="346" y="140" width="146" height="50" rx="4"/><text x="419" y="172" class="t-red">failed</text>
-<rect x="346" y="245" width="146" height="50" rx="4"/><text x="419" y="277">stopped</text>
-<rect x="600" y="35" width="150" height="50" rx="4" class="last"/><text x="675" y="67">published</text>
+<rect x="346" y="35" width="146" height="50" rx="8"/><text x="419" y="67" class="t-green">passed</text>
+<rect x="346" y="140" width="146" height="50" rx="8"/><text x="419" y="172" class="t-red">failed</text>
+<rect x="346" y="245" width="146" height="50" rx="8"/><text x="419" y="277">stopped</text>
+<rect x="600" y="35" width="150" height="50" rx="8" class="last"/><text x="675" y="67">published</text>
 </g>
 <g class="names">
 <text x="120" y="82">admit a record</text>

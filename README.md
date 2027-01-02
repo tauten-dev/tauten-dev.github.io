@@ -53,4 +53,4 @@ repository as well.
 - text with a contrast below 4.5 to 1, in the light or the dark theme;
 - counts of statements that differ from the table in the design's `STATUS.md`.
 
-The fonts are Atkinson Hyperlegible Next and Mono, under the SIL Open Font License, with their licences in `assets/fonts/`.
+The fonts are Newsreader, Inter, and JetBrains Mono, under the SIL Open Font License, with their licences in `assets/fonts/`.

@@ -33,18 +33,76 @@ type Page struct {
 	Site                    *Site
 }
 
+// TourFlow describes one focused flow of the guided 3.0 tour.
+type TourFlow struct {
+	N       int
+	Slug    string
+	Title   string
+	Short   string
+	Summary string
+	Tries   string
+	Outcome string
+	URL     string
+}
+
+var tourFlows = []TourFlow{
+	{
+		N:       1,
+		Slug:    "decisions",
+		Title:   "Decisions & laws",
+		Short:   "Decisions & laws",
+		Summary: "Write a decision function, see the build refuse it without a law, add a law and cases, catch a real bug at tier b, and fix it.",
+		Tries:   "A forgotten check on blocked drafts",
+		Outcome: "Caught before merge, with a concrete counterexample",
+		URL:     "/example/decisions/",
+	},
+	{
+		N:       2,
+		Slug:    "constructs",
+		Title:   "Constructs & refusals",
+		Short:   "Constructs",
+		Summary: "Lock invariants into types, reject invalid literals at compile time, and make forged verdicts or raw I/O impossible to compile.",
+		Tries:   "Bad path literals, forged Green values, raw host I/O",
+		Outcome: "Refused by rustc before any test runs",
+		URL:     "/example/constructs/",
+	},
+	{
+		N:       3,
+		Slug:    "world",
+		Title:   "Kernels & hostile worlds",
+		Short:   "Kernels & world",
+		Summary: "Separate effect ordering into a pure state machine and explore it against crashes, partial writes, power loss, and concurrent processes.",
+		Tries:   "10 subtle atomic-publish bugs under power loss",
+		Outcome: "Every broken kernel refuted with a step-by-step trace",
+		URL:     "/example/world/",
+	},
+	{
+		N:       4,
+		Slug:    "release",
+		Title:   "Qualification & the ratchet",
+		Short:   "Release & ratchet",
+		Summary: "Qualify from a clean checkout at tier d, verify a safe refactor scores count 0, and watch the ratchet flag a weakened law at count 12.",
+		Tries:   "Reverting to buggy code and weakening the law to pass",
+		Outcome: "Green run held at count 12 until a human reviews the list",
+		URL:     "/example/release/",
+	},
+}
+
 // Site is what every template can see.
 type Site struct {
-	Pins     Pins
-	Parts    []Part // the model, then the twelve
-	Runs     []Run
-	Stages   []Stage
-	Rules    []Rule
-	Families []Family
-	Version  string // of the style sheet, for its address
-	core     *Core
-	md       goldmark.Markdown
-	views    *template.Template
+	Pins      Pins
+	Parts     []Part // the model, then the twelve
+	Runs      []Run
+	Stages    []Stage
+	Rules     []Rule
+	Families  []Family
+	Flows     []TourFlow
+	Version   string // of the style sheet, for its address
+	JSVersion string // of site.js, for its address
+	ThemeVer  string // of theme.js, for its address
+	core      *Core
+	md        goldmark.Markdown
+	views     *template.Template
 }
 
 func (s *Site) Twelve() []Part  { return s.Parts[1:] }
@@ -98,11 +156,32 @@ func (s *Site) view(name string, data any) (template.HTML, error) {
 
 // fill renders a content file: first the calls between <% and %>, then the markdown.
 func (s *Site) fill(source string) (template.HTML, error) {
+	cleanHTML := func(out template.HTML, err error) (string, error) {
+		if err != nil {
+			return "", err
+		}
+		return "\n" + blankLines.ReplaceAllString(strings.TrimSpace(string(out)), "\n") + "\n", nil
+	}
 	t, err := texttemplate.New("content").Delims("<%", "%>").Funcs(texttemplate.FuncMap{
 		// A blank line would end the block of HTML in markdown.
 		"show": func(name string) (string, error) {
 			out, err := s.view(name, s)
-			return "\n" + blankLines.ReplaceAllString(strings.TrimSpace(string(out)), "\n") + "\n", err
+			return cleanHTML(out, err)
+		},
+		"tournav": func(active int) (string, error) {
+			out, err := s.view("tour-nav", map[string]any{"Site": s, "Active": active})
+			return cleanHTML(out, err)
+		},
+		"tourpager": func(active int) (string, error) {
+			data := map[string]any{"Site": s, "Active": active}
+			if active > 1 && active <= len(s.Flows) {
+				data["Before"] = s.Flows[active-2]
+			}
+			if active >= 1 && active < len(s.Flows) {
+				data["After"] = s.Flows[active]
+			}
+			out, err := s.view("tour-pager", data)
+			return cleanHTML(out, err)
 		},
 		"issue":   func(n int) string { return fmt.Sprintf("[#%d](%s/issues/%d)", n, s.Pins.Repository, n) },
 		"design":  s.Design,
@@ -142,7 +221,19 @@ func (s *Site) content(file string) (Page, error) {
 
 func (s *Site) pages() ([]Page, error) {
 	var pages []Page
-	for _, file := range []string{"index.md", "example.md", "parts.md", "tiers.md", "status.md", "2.x.md", "404.md"} {
+	for _, file := range []string{
+		"index.md",
+		"example.md",
+		"example/decisions.md",
+		"example/constructs.md",
+		"example/world.md",
+		"example/release.md",
+		"parts.md",
+		"tiers.md",
+		"status.md",
+		"2.x.md",
+		"404.md",
+	} {
 		p, err := s.content(file)
 		if err != nil {
 			return nil, err
@@ -195,7 +286,7 @@ func (s *Site) pages() ([]Page, error) {
 }
 
 func build(coreDir, out string) error {
-	s := &Site{}
+	s := &Site{Flows: tourFlows}
 	if _, err := toml.DecodeFile("pins.toml", &s.Pins); err != nil {
 		return err
 	}
@@ -236,6 +327,12 @@ func build(coreDir, out string) error {
 		return err
 	}
 	if s.Version, err = digest("assets/site.css"); err != nil {
+		return err
+	}
+	if s.JSVersion, err = digest("assets/site.js"); err != nil {
+		return err
+	}
+	if s.ThemeVer, err = digest("assets/theme.js"); err != nil {
 		return err
 	}
 	if s.views, err = template.ParseGlob("templates/*.html"); err != nil {

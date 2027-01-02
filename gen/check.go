@@ -137,7 +137,7 @@ func luminance(hex string) float64 {
 	return 0.2126*channel(v>>16) + 0.7152*channel(v>>8) + 0.0722*channel(v)
 }
 
-// contrast asks 4.5 to 1 of every colour that is used for text, on every ground it is used on, in both themes.
+// contrast asks 4.5 to 1 of every text and syntax colour, on every surface ground it is used on, in both themes.
 func contrast(file string) error {
 	css, err := os.ReadFile(file)
 	if err != nil {
@@ -147,8 +147,11 @@ func contrast(file string) error {
 	for _, m := range colour.FindAllStringSubmatch(string(css), -1) {
 		colours[m[1]] = m[2:]
 	}
-	for _, text := range []string{"ink", "soft", "link", "green", "red", "slack", "note"} {
-		for _, ground := range []string{"paper", "sheet"} {
+	for _, text := range []string{
+		"ink", "soft", "brand", "link", "green", "red", "slack", "note",
+		"syn-kw", "syn-type", "syn-fn", "syn-str", "syn-num", "syn-com",
+	} {
+		for _, ground := range []string{"paper", "sheet", "surface"} {
 			for theme, name := range []string{"light", "dark"} {
 				if colours[text] == nil || colours[ground] == nil {
 					return fmt.Errorf("%s: no colour --%s or --%s", file, text, ground)

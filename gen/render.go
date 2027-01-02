@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/alecthomas/chroma/v2"
@@ -21,35 +22,128 @@ import (
 	"github.com/yuin/goldmark/util"
 )
 
-// output colours what the tool prints: the verdicts, and a count above 0.
+// output colours what tauten prints: headings, field labels, verdicts, counterexamples, counts, and noisy lists.
 var output = chroma.MustNewLexer(&chroma.Config{Name: "output"}, func() chroma.Rules {
 	return chroma.Rules{"root": {
-		{Pattern: `\b(?:green|holds|closed|builds)\b`, Type: chroma.GenericInserted},
-		{Pattern: `\b(?:red|RED|BROKEN|a counterexample|no law|error\[\w+\]|POWER LOSS|KILL)\b`, Type: chroma.GenericDeleted},
-		{Pattern: `\bcount [1-9]\d*`, Type: chroma.GenericEmph},
+		// De-emphasise the long list of functions that owe nothing so verdicts pop cleanly.
+		{Pattern: `[ \t]+functions that owe nothing, \d+:[^\n]*`, Type: chroma.CommentSingle},
+		// Key verdicts and failure modes.
+		{Pattern: `\b(?:RED at \d+\+\d+|red|RED|BROKEN|a counterexample|no law|error\[\w+\]|POWER LOSS|KILL|status 1)\b`, Type: chroma.GenericDeleted},
+		{Pattern: `error: [^\n]+`, Type: chroma.GenericDeleted},
+		{Pattern: `\b(?:green|holds|closed|builds|status 0|count 0|0 relaxations|true)\b`, Type: chroma.GenericInserted},
+		{Pattern: `\b(?:count [1-9]\d*|NOT a qualification|status 2|D-\d{2})\b`, Type: chroma.GenericEmph},
+		// Structural labels in tauten output.
+		{Pattern: `\b(?:verdict|tier|claims|base|pending|configurations|worlds):`, Type: chroma.NameAttribute},
+		// Commands in backticks and quoted literals.
+		{Pattern: "`[^`]+`", Type: chroma.NameDecorator},
+		{Pattern: `"[^"]*"`, Type: chroma.LiteralString},
+		// Claims & tiers.
+		{Pattern: `\bP[1-4]\b`, Type: chroma.KeywordType},
+		{Pattern: `^\d+\.\s+[^\n]+`, Type: chroma.GenericHeading},
 		{Pattern: `\w+|\s+|.`, Type: chroma.Text},
 	}}
 })
 
-func highlight(lang, code string) (string, error) {
+// splitTokenLines splits a slice of Chroma tokens at newline boundaries so each line can be
+// rendered with exact line numbers and optional per-line highlight classes without broken spans.
+func splitTokenLines(tokens []chroma.Token) [][]chroma.Token {
+	lines := [][]chroma.Token{{}}
+	for _, tok := range tokens {
+		if !strings.Contains(tok.Value, "\n") {
+			lines[len(lines)-1] = append(lines[len(lines)-1], tok)
+			continue
+		}
+		parts := strings.Split(tok.Value, "\n")
+		for i, part := range parts {
+			if i > 0 {
+				lines = append(lines, []chroma.Token{})
+			}
+			if part != "" {
+				lines[len(lines)-1] = append(lines[len(lines)-1], chroma.Token{Type: tok.Type, Value: part})
+			}
+		}
+	}
+	return lines
+}
+
+// parseHighlights parses specs like "2,4-6:err,8:ok" into a map of 1-based line index -> class suffix.
+func parseHighlights(spec string) (map[int]string, error) {
+	marks := map[int]string{}
+	if spec == "" {
+		return marks, nil
+	}
+	for _, item := range strings.Split(spec, ",") {
+		item = strings.TrimSpace(item)
+		if item == "" {
+			continue
+		}
+		rangePart, kind, hasKind := strings.Cut(item, ":")
+		cls := "hl"
+		if hasKind {
+			switch kind {
+			case "err", "ok", "warn":
+				cls = "hl hl-" + kind
+			default:
+				return nil, fmt.Errorf("unknown highlight kind %q in %q", kind, spec)
+			}
+		}
+		aStr, bStr, isRange := strings.Cut(rangePart, "-")
+		a, err := strconv.Atoi(aStr)
+		if err != nil || a < 1 {
+			return nil, fmt.Errorf("invalid highlight line %q", item)
+		}
+		b := a
+		if isRange {
+			b, err = strconv.Atoi(bStr)
+			if err != nil || b < a {
+				return nil, fmt.Errorf("invalid highlight range %q", item)
+			}
+		}
+		for i := a; i <= b; i++ {
+			marks[i] = cls
+		}
+	}
+	return marks, nil
+}
+
+func highlightLines(lang, code string, firstLine int, showLines bool, marks map[int]string) (string, error) {
 	var lexer chroma.Lexer = output
 	if lang != "output" {
 		if lexer = lexers.Get(lang); lexer == nil {
 			return "", fmt.Errorf("no lexer for %q", lang)
 		}
 	}
-	tokens, err := chroma.Coalesce(lexer).Tokenise(nil, code)
+	iter, err := chroma.Coalesce(lexer).Tokenise(nil, code)
 	if err != nil {
 		return "", err
 	}
-	var b bytes.Buffer
-	err = chromahtml.New(chromahtml.WithClasses(true), chromahtml.PreventSurroundingPre(true)).Format(&b, styles.Fallback, tokens)
-	return b.String(), err
+	tokLines := splitTokenLines(iter.Tokens())
+	fmtr := chromahtml.New(chromahtml.WithClasses(true), chromahtml.PreventSurroundingPre(true))
+
+	var out strings.Builder
+	for i, lineToks := range tokLines {
+		var lb bytes.Buffer
+		if len(lineToks) > 0 {
+			if err := fmtr.Format(&lb, styles.Fallback, chroma.Literator(lineToks...)); err != nil {
+				return "", err
+			}
+		}
+		lineCls := "line"
+		if m, ok := marks[i+1]; ok {
+			lineCls += " " + m
+		}
+		out.WriteString(`<span class="` + lineCls + `">`)
+		if showLines {
+			fmt.Fprintf(&out, `<span class="ln" aria-hidden="true">%d</span>`, firstLine+i)
+		}
+		out.WriteString(`<span class="lc">` + lb.String() + `</span></span>`)
+	}
+	return out.String(), nil
 }
 
 // quotes renders a fenced block. Every block is a quotation: its info string names the file it is from,
 //
-//	```rust file=spec/3.0/sketch/draft/src/policy.rs wrap id=law
+//	```rust file=spec/3.0/sketch/draft/src/policy.rs badge=Rust_·_Law hl=2:ok id=law
 //
 // and the block has to be in that file, once, line for line, at the pinned commit.
 type quotes struct {
@@ -63,6 +157,21 @@ func (q quotes) RegisterFuncs(r renderer.NodeRendererFuncRegisterer) {
 	r.Register(ast.KindCodeBlock, func(util.BufWriter, []byte, ast.Node, bool) (ast.WalkStatus, error) {
 		return ast.WalkStop, fmt.Errorf("an indented code block: quote a file in a fenced one")
 	})
+}
+
+func defaultBadge(lang string) string {
+	switch lang {
+	case "rust":
+		return "Rust"
+	case "output":
+		return "tauten output"
+	case "console":
+		return "Shell"
+	case "toml":
+		return "TOML"
+	default:
+		return strings.ToUpper(lang)
+	}
 }
 
 func (q quotes) render(w util.BufWriter, source []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
@@ -100,26 +209,51 @@ func (q quotes) render(w util.BufWriter, source []byte, node ast.Node, entering 
 	last := first + strings.Count(code, "\n") - 1
 	*q.count++
 
-	shown, err := highlight(words[0], strings.TrimSuffix(dedent(code), "\n"))
+	marks, err := parseHighlights(at["hl"])
+	if err != nil {
+		return ast.WalkStop, fmt.Errorf("highlighting %q: %w", file, err)
+	}
+	lang := words[0]
+	_, noLines := at["nolines"]
+	showLines := lang != "output" && lang != "console" && !noLines
+
+	shown, err := highlightLines(lang, strings.TrimSuffix(dedent(code), "\n"), first, showLines, marks)
 	if err != nil {
 		return ast.WalkStop, err
 	}
+
 	class, id := "quote", ""
-	if words[0] == "output" {
+	if lang == "output" {
 		class += " output"
+	} else {
+		class += " code-block"
+	}
+	if showLines {
+		class += " numbered"
 	}
 	if _, ok := at["wrap"]; ok {
 		class += " wrap"
 	}
+	if tone := at["tone"]; tone != "" {
+		class += " tone-" + tone
+	}
 	if at["id"] != "" {
-		id = ` id="` + at["id"] + `"`
+		id = ` id="` + html.EscapeString(at["id"]) + `"`
 	}
-	lines, hash := fmt.Sprintf("lines %d to %d", first, last), fmt.Sprintf("#L%d-L%d", first, last)
+
+	badge := defaultBadge(lang)
+	if rawBadge := at["badge"]; rawBadge != "" {
+		badge = strings.ReplaceAll(rawBadge, "_", " ")
+	}
+	lines, hash := fmt.Sprintf("L%d–%d", first, last), fmt.Sprintf("#L%d-L%d", first, last)
+	ariaLines := fmt.Sprintf("lines %d to %d", first, last)
 	if first == last {
-		lines, hash = fmt.Sprintf("line %d", first), fmt.Sprintf("#L%d", first)
+		lines, hash = fmt.Sprintf("L%d", first), fmt.Sprintf("#L%d", first)
+		ariaLines = fmt.Sprintf("line %d", first)
 	}
-	fmt.Fprintf(w, `<figure class="%s"%s><pre tabindex="0" role="region" aria-label="%s, %s"><code>%s</code></pre><figcaption><a href="%s%s">%s</a>, %s</figcaption></figure>`+"\n",
-		class, id, html.EscapeString(short), lines, shown, q.core.link(commit, file), hash, html.EscapeString(short), lines)
+	fmt.Fprintf(w,
+		`<figure class="%s"%s><div class="quote-head"><span class="quote-badge">%s</span><a class="quote-file" href="%s%s">%s <span class="quote-lines">%s</span></a><button class="quote-copy" type="button" hidden>Copy</button></div><pre tabindex="0" role="region" aria-label="%s, %s"><code>%s</code></pre></figure>`+"\n",
+		class, id, html.EscapeString(badge), q.core.link(commit, file), hash, html.EscapeString(short), lines, html.EscapeString(short), ariaLines, shown)
 	return ast.WalkSkipChildren, nil
 }
 
